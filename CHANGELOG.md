@@ -13,6 +13,13 @@ All notable changes to `laravel-table-builder` will be documented in this file.
   `edit` and `trash-2` for `delete`, and the `delete` icon for any action with the `delete` method. Pass your own map
   for other keys, such as `['bewerken' => 'pencil', 'verwijderen' => 'trash-2']`. Call them once, in a service
   provider.
+* A table can render as a grid of tiles instead of rows: `->grid()`, or `->layout('grid')`. `->layoutToggle()` lets
+  the user switch between the list and the grid; the choice lives in the `layout` query key (prefixed like the other
+  keys, e.g. `products_layout`) and an unknown value falls back to the configured layout. The payload carries
+  `layout` (the layout to render now), `defaultLayout` and `layoutToggle`, and `queryKeys` gains `layout`.
+* New translations for the layout toggle (`layout.*`), the sort select of the grid (`sort.*`) and the tile checkbox
+  (`select_row`), in English and Dutch.
+* `SCHEMA_VERSION` is now `1.2`.
 
 ## 1.2.0 - 2026-10-24
 * A row action takes an optional `icon`: a name such as `icon: 'power'`, or a closure that gets the row, like `url`,

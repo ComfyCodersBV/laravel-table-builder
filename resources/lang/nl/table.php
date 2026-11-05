@@ -49,6 +49,21 @@ return [
         'this_year' => 'Dit jaar',
     ],
 
+    'layout' => [
+        'toggle' => 'Weergave',
+        'table' => 'Lijst',
+        'grid' => 'Tegels',
+    ],
+
+    'sort' => [
+        'label' => 'Sorteren op',
+        'default' => 'Standaardvolgorde',
+        'asc' => ':column, oplopend',
+        'desc' => ':column, aflopend',
+    ],
+
+    'select_row' => ':label selecteren',
+
     'row_actions' => [
         'error' => 'Er is iets misgegaan bij het uitvoeren van de actie.',
     ],

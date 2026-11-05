@@ -49,6 +49,21 @@ return [
         'this_year' => 'This year',
     ],
 
+    'layout' => [
+        'toggle' => 'Layout',
+        'table' => 'List',
+        'grid' => 'Grid',
+    ],
+
+    'sort' => [
+        'label' => 'Sort by',
+        'default' => 'Default order',
+        'asc' => ':column, ascending',
+        'desc' => ':column, descending',
+    ],
+
+    'select_row' => 'Select :label',
+
     'row_actions' => [
         'error' => 'Something went wrong while performing the action.',
     ],

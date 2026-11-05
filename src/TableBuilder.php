@@ -26,6 +26,7 @@ use TranquilTools\TableBuilder\Concerns\HasColumns;
 use TranquilTools\TableBuilder\Concerns\HasEmptyState;
 use TranquilTools\TableBuilder\Concerns\HasExport;
 use TranquilTools\TableBuilder\Concerns\HasFilters;
+use TranquilTools\TableBuilder\Concerns\HasLayout;
 use TranquilTools\TableBuilder\Concerns\HasPolling;
 use TranquilTools\TableBuilder\Concerns\HasReordering;
 use TranquilTools\TableBuilder\Concerns\HasResource;
@@ -43,6 +44,7 @@ class TableBuilder implements Arrayable, JsonSerializable
     use HasEmptyState;
     use HasExport;
     use HasFilters;
+    use HasLayout;
     use HasPolling;
     use HasReordering;
     use HasResource;
@@ -51,7 +53,7 @@ class TableBuilder implements Arrayable, JsonSerializable
     use HasSearchInputs;
     use HasTotals;
 
-    public const SCHEMA_VERSION = '1.1';
+    public const SCHEMA_VERSION = '1.2';
 
     const DEFAULT_NAME = 'default';
 
@@ -195,7 +197,7 @@ class TableBuilder implements Arrayable, JsonSerializable
     }
 
     /**
-     * @return array{sort: string, filter: string, page: string, perPage: string, columns: string}
+     * @return array{sort: string, filter: string, page: string, perPage: string, columns: string, layout: string}
      */
     public function queryKeys(): array
     {
@@ -205,6 +207,7 @@ class TableBuilder implements Arrayable, JsonSerializable
             'page' => $this->queryKey('page'),
             'perPage' => $this->queryKey('perPage'),
             'columns' => $this->queryKey('columns'),
+            'layout' => $this->queryKey('layout'),
         ];
     }
 
@@ -427,6 +430,7 @@ class TableBuilder implements Arrayable, JsonSerializable
             'totals' => $totals,
             'export' => $this->exportPayload(),
             'columnToggle' => $this->showsColumnToggle(),
+            ...$this->layoutPayload(),
             ...$this->pollPayload(),
         ];
     }

@@ -35,6 +35,16 @@ The boundary rule: **what produces the payload belongs here, what renders it bel
 version it supports. Bump the major for changes that would misrender in an older renderer, the minor for additions
 that can be ignored safely.
 
+## Payload additions per version
+
+- 1.3 (schema 1.2): row actions take `iconOnly`, with `rowActionsIconOnly()` per table and
+  `TableBuilder::defaultRowActionsIconOnly()` / `TableBuilder::defaultRowActionIcons()` for the app. Tables take
+  `grid()`, `layout()` and `layoutToggle()`; the payload carries `layout`, `defaultLayout`, `layoutToggle` and
+  `queryKeys.layout`.
+- 1.2 (schema 1.1): row actions take `icon`.
+
+The full usage lives in the documentation of the Vue package: row actions and grid layout.
+
 ## Coming from laravel-vue-table-builder
 
 The namespace `TranquilTools\TableBuilder\` did **not** change, so table classes keep working. Exactly one installed

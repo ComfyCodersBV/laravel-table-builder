@@ -28,6 +28,7 @@ it('derives the query keys from the table name by default', function () {
         'page' => 'bookings_query_key_page',
         'perPage' => 'bookings_query_key_perPage',
         'columns' => 'bookings_query_key_columns',
+        'layout' => 'bookings_query_key_layout',
     ]);
 });
 
