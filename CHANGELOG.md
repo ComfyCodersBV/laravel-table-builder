@@ -2,6 +2,18 @@
 
 All notable changes to `laravel-table-builder` will be documented in this file.
 
+## 1.3.0 - 2026-11-05
+* A row action can show only its icon: `iconOnly: true` on `rowAction()`, or `rowActionsIconOnly()` on the table for
+  every action that has an icon. An action can opt out of the table default with `iconOnly: false`. The payload
+  carries `iconOnly: true` only for an action whose icon resolves for that row, so an action without an icon keeps its
+  label and actions without the option are sent exactly as before.
+* App-wide row action defaults, both off by default: `TableBuilder::defaultRowActionsIconOnly()` makes the actions
+  with an icon icon only on every table (a table overrides it with `rowActionsIconOnly(false)`), and
+  `TableBuilder::defaultRowActionIcons()` gives an action without an icon a default icon by its key: `pencil` for
+  `edit` and `trash-2` for `delete`, and the `delete` icon for any action with the `delete` method. Pass your own map
+  for other keys, such as `['bewerken' => 'pencil', 'verwijderen' => 'trash-2']`. Call them once, in a service
+  provider.
+
 ## 1.2.0 - 2026-10-24
 * A row action takes an optional `icon`: a name such as `icon: 'power'`, or a closure that gets the row, like `url`,
   `visible` and `confirm`, for an icon per row: `icon: fn (AppTool $tool) => $tool->enabled ? 'power-off' : 'power'`.

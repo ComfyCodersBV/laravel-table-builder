@@ -206,3 +206,107 @@ it('resolves an icon closure per row', function () {
         ->and($rowActions[1][0]['icon'])->toBe('power')
         ->and($rowActions[2][0])->not->toHaveKey('icon');
 });
+
+it('marks an action with an icon as icon only', function () {
+    $table = TableBuilder::for([['id' => 1]]);
+
+    $table
+        ->rowAction('Edit', url: '/edit', icon: 'pencil', iconOnly: true)
+        ->rowAction('Show', url: '/show', icon: 'eye');
+
+    [$edit, $show] = $table->toArray()['rowActions'][0];
+
+    expect($edit['iconOnly'])->toBeTrue()
+        ->and($show)->not->toHaveKey('iconOnly');
+});
+
+it('makes every action with an icon icon only from the table default', function () {
+    $table = TableBuilder::for([['id' => 1]]);
+
+    $table
+        ->rowActionsIconOnly()
+        ->rowAction('Edit', url: '/edit', icon: 'pencil')
+        ->rowAction('Show', url: '/show', icon: 'eye', iconOnly: false)
+        ->rowAction('Archive', url: '/archive');
+
+    [$edit, $show, $archive] = $table->toArray()['rowActions'][0];
+
+    expect($edit['iconOnly'])->toBeTrue()
+        ->and($show)->not->toHaveKey('iconOnly')
+        ->and($archive)->not->toHaveKey('iconOnly');
+});
+
+it('keeps the label of an icon only action whose icon closure returns nothing', function () {
+    $table = TableBuilder::for([
+        ['id' => 1, 'enabled' => true],
+        ['id' => 2, 'enabled' => false],
+    ]);
+
+    $table->rowAction('Toggle', url: '/toggle', icon: fn (array $row): ?string => $row['enabled'] ? 'power-off' : null, iconOnly: true);
+
+    $rowActions = $table->toArray()['rowActions'];
+
+    expect($rowActions[0][0]['iconOnly'])->toBeTrue()
+        ->and($rowActions[1][0])->not->toHaveKey('iconOnly');
+});
+
+describe('global row action defaults', function () {
+    afterEach(function () {
+        TableBuilder::defaultRowActionsIconOnly(false);
+        TableBuilder::defaultRowActionIcons([]);
+    });
+
+    it('makes the actions with an icon icon only on every table', function () {
+        TableBuilder::defaultRowActionsIconOnly();
+
+        $table = TableBuilder::for([['id' => 1]])
+            ->rowAction('Edit', url: '/edit', icon: 'pencil');
+
+        $other = TableBuilder::for([['id' => 1]])
+            ->rowActionsIconOnly(false)
+            ->rowAction('Edit', url: '/edit', icon: 'pencil');
+
+        expect($table->toArray()['rowActions'][0][0]['iconOnly'])->toBeTrue()
+            ->and($other->toArray()['rowActions'][0][0])->not->toHaveKey('iconOnly');
+    });
+
+    it('gives the edit and delete actions their default icons', function () {
+        TableBuilder::defaultRowActionIcons();
+
+        $table = TableBuilder::for([['id' => 1]])
+            ->rowAction('Edit', url: '/edit')
+            ->rowAction('Verwijderen', url: '/delete', method: 'delete')
+            ->rowAction('Show', url: '/show')
+            ->rowAction('Delete', url: '/archive', icon: 'archive');
+
+        [$edit, $remove, $show, $archive] = $table->toArray()['rowActions'][0];
+
+        expect($edit['icon'])->toBe('pencil')
+            ->and($remove['icon'])->toBe('trash-2')
+            ->and($show)->not->toHaveKey('icon')
+            ->and($archive['icon'])->toBe('archive');
+    });
+
+    it('matches the default icons on the action key', function () {
+        TableBuilder::defaultRowActionIcons([
+            'bewerken' => 'pencil',
+        ]);
+        TableBuilder::defaultRowActionsIconOnly();
+
+        $action = TableBuilder::for([['id' => 1]])
+            ->rowAction('Bewerken', url: '/edit')
+            ->toArray()['rowActions'][0][0];
+
+        expect($action['icon'])->toBe('pencil')
+            ->and($action['iconOnly'])->toBeTrue();
+    });
+
+    it('leaves the actions untouched without global defaults', function () {
+        $action = TableBuilder::for([['id' => 1]])
+            ->rowAction('Edit', url: '/edit')
+            ->toArray()['rowActions'][0][0];
+
+        expect($action)->not->toHaveKey('icon')
+            ->and($action)->not->toHaveKey('iconOnly');
+    });
+});

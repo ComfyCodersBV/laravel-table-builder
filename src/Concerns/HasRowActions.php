@@ -11,10 +11,24 @@ use TranquilTools\TableBuilder\Components\RowAction;
 
 trait HasRowActions
 {
+    public const DEFAULT_ROW_ACTION_ICONS = [
+        'edit' => 'pencil',
+        'delete' => 'trash-2',
+    ];
+
     /**
      * @var array<string, RowAction>
      */
     protected array $rowActions = [];
+
+    protected ?bool $rowActionsIconOnly = null;
+
+    protected static bool $defaultRowActionsIconOnly = false;
+
+    /**
+     * @var array<string, string>
+     */
+    protected static array $defaultRowActionIcons = [];
 
     public function rowAction(
         string $label,
@@ -28,6 +42,7 @@ trait HasRowActions
         ?string $key = null,
         bool|string $download = false,
         string|Closure|null $icon = null,
+        ?bool $iconOnly = null,
     ): self {
         $key = $key ?: Str::slug($label);
 
@@ -43,9 +58,58 @@ trait HasRowActions
             disabled: $disabled,
             download: $download,
             icon: $icon,
+            iconOnly: $iconOnly,
         );
 
         return $this;
+    }
+
+    public function rowActionsIconOnly(bool $iconOnly = true): self
+    {
+        $this->rowActionsIconOnly = $iconOnly;
+
+        return $this;
+    }
+
+    public function rowActionsAreIconOnly(): bool
+    {
+        return $this->rowActionsIconOnly ?? static::$defaultRowActionsIconOnly;
+    }
+
+    public static function defaultRowActionsIconOnly(bool $iconOnly = true): void
+    {
+        static::$defaultRowActionsIconOnly = $iconOnly;
+    }
+
+    /**
+     * @param  array<string, string>  $icons
+     */
+    public static function defaultRowActionIcons(array $icons = self::DEFAULT_ROW_ACTION_ICONS): void
+    {
+        static::$defaultRowActionIcons = $icons;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function getDefaultRowActionIcons(): array
+    {
+        return static::$defaultRowActionIcons;
+    }
+
+    private function defaultIconFor(RowAction $action): ?string
+    {
+        $icons = static::$defaultRowActionIcons;
+
+        if (isset($icons[$action->key])) {
+            return $icons[$action->key];
+        }
+
+        if ($action->method !== 'delete') {
+            return null;
+        }
+
+        return $icons['delete'] ?? null;
     }
 
     /**
@@ -70,9 +134,12 @@ trait HasRowActions
             return [];
         }
 
+        $iconOnly = $this->rowActionsAreIconOnly();
+        $defaultIcons = array_map(fn (RowAction $action): ?string => $this->defaultIconFor($action), $this->rowActions);
+
         return $items
             ->map(fn (mixed $item): array => Collection::make($this->rowActions)
-                ->map(fn (RowAction $action): ?array => $action->resolve($item))
+                ->map(fn (RowAction $action, string $key): ?array => $action->resolve($item, $iconOnly, $defaultIcons[$key]))
                 ->filter()
                 ->values()
                 ->all())

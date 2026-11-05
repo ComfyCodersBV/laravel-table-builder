@@ -31,6 +31,7 @@ class RowAction
         public bool|string|Closure $disabled = false,
         public bool|string $download = false,
         public string|Closure|null $icon = null,
+        public ?bool $iconOnly = null,
     ) {
         $this->method = strtolower($method);
 
@@ -48,9 +49,9 @@ class RowAction
     }
 
     /**
-     * @return array{key: string, label: string, url: string, method: string, confirm: string|null, variant: string, disabled: bool, disabledReason: string|null, download?: bool|string, icon?: string}|null
+     * @return array{key: string, label: string, url: string, method: string, confirm: string|null, variant: string, disabled: bool, disabledReason: string|null, download?: bool|string, icon?: string, iconOnly?: true}|null
      */
-    public function resolve(mixed $item): ?array
+    public function resolve(mixed $item, bool $iconOnlyByDefault = false, ?string $defaultIcon = null): ?array
     {
         if (! $this->isVisibleFor($item)) {
             return null;
@@ -77,10 +78,14 @@ class RowAction
             'disabledReason' => is_string($disabled) && $disabled !== '' ? $disabled : null,
         ];
 
-        $icon = $this->iconFor($item);
+        $icon = $this->iconFor($item) ?? $defaultIcon;
 
         if (! is_null($icon)) {
             $resolved['icon'] = $icon;
+        }
+
+        if (! is_null($icon) && ($this->iconOnly ?? $iconOnlyByDefault)) {
+            $resolved['iconOnly'] = true;
         }
 
         if ($this->download === false || $this->download === '') {
