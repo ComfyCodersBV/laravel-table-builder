@@ -124,6 +124,40 @@ it('carries column classes into the payload', function () {
     expect($table->columns()->first()->toArray()['class'])->toBe('w-16 text-right');
 });
 
+it('sends no header classes and no breakpoint by default', function () {
+    $table = TableBuilder::for([]);
+    $table->column('name', classes: 'text-right');
+
+    expect($table->columns()->first()->toArray())
+        ->toMatchArray([
+            'class' => 'text-right',
+            'head_class' => '',
+            'hide_below' => null,
+        ]);
+});
+
+it('carries header classes into the payload separately from the cell classes', function () {
+    $table = TableBuilder::for([]);
+    $table->column('amount', classes: 'font-mono', headerClasses: ['text-right', 'w-24' => true, 'hidden' => false]);
+
+    expect($table->columns()->first()->toArray())
+        ->toMatchArray([
+            'class' => 'font-mono',
+            'head_class' => 'text-right w-24',
+        ]);
+});
+
+it('carries the breakpoint below which a column hides', function (string $breakpoint) {
+    $table = TableBuilder::for([]);
+    $table->column('email', hideBelow: $breakpoint);
+
+    expect($table->toArray()['columns'][0]['hide_below'])->toBe($breakpoint);
+})->with(['sm', 'md', 'lg', 'xl']);
+
+it('rejects an unknown breakpoint for a column', function () {
+    TableBuilder::for([])->column('email', hideBelow: 'tablet');
+})->throws(InvalidArgumentException::class);
+
 it('highlights the first column when that default is enabled', function () {
     TableBuilder::defaultHighlightFirstColumn(true);
 

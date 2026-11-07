@@ -10,9 +10,17 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
+use InvalidArgumentException;
 
 class Column implements Arrayable
 {
+    public const BREAKPOINTS = [
+        'sm',
+        'md',
+        'lg',
+        'xl',
+    ];
+
     public function __construct(
         public string $key,
         public string $label,
@@ -28,12 +36,30 @@ class Column implements Arrayable
         public bool $boolean = false,
         public ?Closure $exportAs = null,
         public bool $export = true,
+        public array|string|null $headerClasses = null,
+        public ?string $hideBelow = null,
     ) {
+        $this->classes = self::cssClasses($classes);
+        $this->headerClasses = self::cssClasses($headerClasses);
+        $this->hideBelow = self::breakpoint($hideBelow);
+    }
+
+    public static function breakpoint(?string $breakpoint): ?string
+    {
+        if (is_null($breakpoint) || in_array($breakpoint, self::BREAKPOINTS, true)) {
+            return $breakpoint;
+        }
+
+        throw new InvalidArgumentException('The breakpoint must be one of: '.implode(', ', self::BREAKPOINTS).'.');
+    }
+
+    private static function cssClasses(array|string|null $classes): string
+    {
         if (is_array($classes)) {
             $classes = self::flattenClasses($classes);
         }
 
-        $this->classes = Arr::toCssClasses($classes);
+        return Arr::toCssClasses($classes);
     }
 
     private static function flattenClasses(array $classes): array
@@ -75,6 +101,8 @@ class Column implements Arrayable
             'sorted' => $this->sorted,
             'highlight' => $this->highlight,
             'class' => $this->classes,
+            'head_class' => $this->headerClasses,
+            'hide_below' => $this->hideBelow,
             'alignment' => $this->alignment,
             'clickable' => $this->clickable,
             'boolean' => $this->boolean,

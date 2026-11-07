@@ -2,6 +2,16 @@
 
 All notable changes to `laravel-table-builder` will be documented in this file.
 
+## 1.5.0 - 2026-11-07
+* A column takes `headerClasses`: classes for its header cell, sent as `head_class`. The `classes` of a column keep
+  reaching the body and totals cells only, so existing tables render as before.
+* A column takes `hideBelow: 'sm'|'md'|'lg'|'xl'`, sent as `hide_below`: the renderer hides its header, cells and
+  total below that breakpoint, so a less important column drops off on phones without hand-written responsive classes.
+  An unknown breakpoint throws an `InvalidArgumentException`. `Column::BREAKPOINTS` lists the valid ones.
+* A table takes `gridBelow('md')`: the renderer shows tiles below that breakpoint and the table from it, without a
+  toggle. The payload carries `gridBelow` (`null` by default); `gridBelow(null)` turns it off again.
+* `SCHEMA_VERSION` is now `1.4`.
+
 ## 1.4.0 - 2026-11-07
 * Every resolved row action carries `rowKey`: the row key of its row, the same value as the row's `__key` (the model
   key, or the column set with `rowKey()`). A dialog or other consumer can match an action to its row without parsing

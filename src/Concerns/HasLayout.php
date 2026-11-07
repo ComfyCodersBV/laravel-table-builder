@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace TranquilTools\TableBuilder\Concerns;
 
 use InvalidArgumentException;
+use TranquilTools\TableBuilder\Components\Column;
 
 trait HasLayout
 {
@@ -16,6 +17,8 @@ trait HasLayout
     protected string $layout = 'table';
 
     protected bool $layoutToggle = false;
+
+    protected ?string $gridBelow = null;
 
     public function layout(string $layout): self
     {
@@ -40,6 +43,18 @@ trait HasLayout
         return $this;
     }
 
+    public function gridBelow(?string $breakpoint): self
+    {
+        $this->gridBelow = Column::breakpoint($breakpoint);
+
+        return $this;
+    }
+
+    public function getGridBelow(): ?string
+    {
+        return $this->gridBelow;
+    }
+
     public function getLayout(): string
     {
         return $this->layout;
@@ -62,7 +77,7 @@ trait HasLayout
     }
 
     /**
-     * @return array{layout: string, defaultLayout: string, layoutToggle: bool}
+     * @return array{layout: string, defaultLayout: string, layoutToggle: bool, gridBelow: string|null}
      */
     protected function layoutPayload(): array
     {
@@ -70,6 +85,7 @@ trait HasLayout
             'layout' => $this->currentLayout(),
             'defaultLayout' => $this->layout,
             'layoutToggle' => $this->layoutToggle,
+            'gridBelow' => $this->gridBelow,
         ];
     }
 }

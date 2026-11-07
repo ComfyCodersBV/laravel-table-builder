@@ -37,6 +37,8 @@ that can be ignored safely.
 
 ## Payload additions per version
 
+- 1.5 (schema 1.4): columns take `headerClasses` and `hideBelow` (`head_class` and `hide_below` in the payload);
+  tables take `gridBelow()`, sent as `gridBelow`.
 - 1.4 (schema 1.3): every resolved row action carries `rowKey`, the row key of its row (the same value as the
   row's `__key`), so a consumer matches an action to its row without parsing the url.
 - 1.3 (schema 1.2): row actions take `iconOnly`, with `rowActionsIconOnly()` per table and
@@ -45,7 +47,7 @@ that can be ignored safely.
   `queryKeys.layout`.
 - 1.2 (schema 1.1): row actions take `icon`.
 
-The full usage lives in the documentation of the Vue package: row actions and grid layout.
+The full usage lives in the documentation of the Vue package: row actions, columns and grid layout.
 
 ## Coming from laravel-vue-table-builder
 

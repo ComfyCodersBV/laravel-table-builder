@@ -10,7 +10,8 @@ it('renders as a table by default', function () {
 
     expect($payload['layout'])->toBe('table')
         ->and($payload['defaultLayout'])->toBe('table')
-        ->and($payload['layoutToggle'])->toBeFalse();
+        ->and($payload['layoutToggle'])->toBeFalse()
+        ->and($payload['gridBelow'])->toBeNull();
 });
 
 it('renders as a grid', function () {
@@ -48,3 +49,21 @@ it('ignores an invalid layout in the query', function () {
 
     expect($table->toArray()['layout'])->toBe('grid');
 });
+
+it('renders as tiles below a breakpoint', function () {
+    $payload = TableBuilder::for([])->gridBelow('md')->toArray();
+
+    expect($payload['gridBelow'])->toBe('md')
+        ->and($payload['layout'])->toBe('table')
+        ->and($payload['defaultLayout'])->toBe('table');
+});
+
+it('turns the breakpoint grid off again', function () {
+    $payload = TableBuilder::for([])->gridBelow('md')->gridBelow(null)->toArray();
+
+    expect($payload['gridBelow'])->toBeNull();
+});
+
+it('rejects an unknown breakpoint for the grid', function () {
+    TableBuilder::for([])->gridBelow('phone');
+})->throws(InvalidArgumentException::class);
