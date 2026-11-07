@@ -19,12 +19,12 @@ it('resolves the row actions for every row', function () {
 
     expect($table->toArray()['rowActions'])->toBe([
         [
-            ['key' => 'edit', 'label' => 'Edit', 'url' => '/items/1/edit', 'method' => 'get', 'confirm' => null, 'variant' => 'outline', 'disabled' => false, 'disabledReason' => null],
-            ['key' => 'delete', 'label' => 'Delete', 'url' => '/items/1', 'method' => 'delete', 'confirm' => 'Sure?', 'variant' => 'destructive', 'disabled' => false, 'disabledReason' => null],
+            ['key' => 'edit', 'label' => 'Edit', 'url' => '/items/1/edit', 'method' => 'get', 'confirm' => null, 'variant' => 'outline', 'disabled' => false, 'disabledReason' => null, 'rowKey' => 1],
+            ['key' => 'delete', 'label' => 'Delete', 'url' => '/items/1', 'method' => 'delete', 'confirm' => 'Sure?', 'variant' => 'destructive', 'disabled' => false, 'disabledReason' => null, 'rowKey' => 1],
         ],
         [
-            ['key' => 'edit', 'label' => 'Edit', 'url' => '/items/2/edit', 'method' => 'get', 'confirm' => null, 'variant' => 'outline', 'disabled' => false, 'disabledReason' => null],
-            ['key' => 'delete', 'label' => 'Delete', 'url' => '/items/2', 'method' => 'delete', 'confirm' => 'Sure?', 'variant' => 'destructive', 'disabled' => false, 'disabledReason' => null],
+            ['key' => 'edit', 'label' => 'Edit', 'url' => '/items/2/edit', 'method' => 'get', 'confirm' => null, 'variant' => 'outline', 'disabled' => false, 'disabledReason' => null, 'rowKey' => 2],
+            ['key' => 'delete', 'label' => 'Delete', 'url' => '/items/2', 'method' => 'delete', 'confirm' => 'Sure?', 'variant' => 'destructive', 'disabled' => false, 'disabledReason' => null, 'rowKey' => 2],
         ],
     ]);
 });
@@ -309,4 +309,36 @@ describe('global row action defaults', function () {
         expect($action)->not->toHaveKey('icon')
             ->and($action)->not->toHaveKey('iconOnly');
     });
+});
+
+it('tags every row action with the key of its row', function () {
+    $product = Product::create(['name' => 'Chair', 'sku' => 'AAA-1']);
+
+    $table = TableBuilder::for(Product::query());
+    $table->rowAction('Edit', url: '/edit');
+
+    $payload = $table->toArray();
+
+    expect($payload['rowActions'][0][0]['rowKey'])->toBe($product->id)
+        ->and($payload['rowActions'][0][0]['rowKey'])->toBe($payload['data'][0]['__key']);
+});
+
+it('tags row actions with the configured row key', function () {
+    $table = TableBuilder::for([
+        ['sku' => 'A-1'],
+        ['sku' => 'B-2'],
+    ]);
+
+    $table->rowKey('sku')->rowAction('Edit', url: '/edit');
+
+    expect(array_map(fn (array $actions): mixed => $actions[0]['rowKey'], $table->toArray()['rowActions']))
+        ->toBe(['A-1', 'B-2']);
+});
+
+it('leaves the row key out of the actions of a row without one', function () {
+    $table = TableBuilder::for([['name' => 'No key']]);
+
+    $table->rowAction('Edit', url: '/edit');
+
+    expect($table->toArray()['rowActions'][0][0])->not->toHaveKey('rowKey');
 });

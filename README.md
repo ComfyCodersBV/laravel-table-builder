@@ -37,6 +37,8 @@ that can be ignored safely.
 
 ## Payload additions per version
 
+- 1.4 (schema 1.3): every resolved row action carries `rowKey`, the row key of its row (the same value as the
+  row's `__key`), so a consumer matches an action to its row without parsing the url.
 - 1.3 (schema 1.2): row actions take `iconOnly`, with `rowActionsIconOnly()` per table and
   `TableBuilder::defaultRowActionsIconOnly()` / `TableBuilder::defaultRowActionIcons()` for the app. Tables take
   `grid()`, `layout()` and `layoutToggle()`; the payload carries `layout`, `defaultLayout`, `layoutToggle` and

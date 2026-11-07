@@ -2,6 +2,12 @@
 
 All notable changes to `laravel-table-builder` will be documented in this file.
 
+## 1.4.0 - 2026-11-07
+* Every resolved row action carries `rowKey`: the row key of its row, the same value as the row's `__key` (the model
+  key, or the column set with `rowKey()`). A dialog or other consumer can match an action to its row without parsing
+  the url. A row without a key sends its actions without `rowKey`.
+* `SCHEMA_VERSION` is now `1.3`.
+
 ## 1.3.0 - 2026-11-05
 * A row action can show only its icon: `iconOnly: true` on `rowAction()`, or `rowActionsIconOnly()` on the table for
   every action that has an icon. An action can opt out of the table default with `iconOnly: false`. The payload

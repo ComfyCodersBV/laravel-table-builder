@@ -136,14 +136,32 @@ trait HasRowActions
 
         $iconOnly = $this->rowActionsAreIconOnly();
         $defaultIcons = array_map(fn (RowAction $action): ?string => $this->defaultIconFor($action), $this->rowActions);
+        $rowKeyName = $this->rowKeyName();
 
         return $items
             ->map(fn (mixed $item): array => Collection::make($this->rowActions)
                 ->map(fn (RowAction $action, string $key): ?array => $action->resolve($item, $iconOnly, $defaultIcons[$key]))
                 ->filter()
+                ->map(fn (array $resolved): array => $this->withRowKey($resolved, data_get($item, $rowKeyName)))
                 ->values()
                 ->all())
             ->values()
             ->all();
+    }
+
+    /**
+     * @param  array<string, mixed>  $resolved
+     * @return array<string, mixed>
+     */
+    private function withRowKey(array $resolved, mixed $rowKey): array
+    {
+        if (! is_int($rowKey) && ! is_string($rowKey)) {
+            return $resolved;
+        }
+
+        return [
+            ...$resolved,
+            'rowKey' => $rowKey,
+        ];
     }
 }
