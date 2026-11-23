@@ -37,6 +37,7 @@ that can be ignored safely.
 
 ## Payload additions per version
 
+- 1.6 (schema 1.5): tables take `bulkActionsAlwaysVisible()`, sent as `bulkActionsAlwaysVisible`.
 - 1.5 (schema 1.4): columns take `headerClasses` and `hideBelow` (`head_class` and `hide_below` in the payload);
   tables take `gridBelow()`, sent as `gridBelow`.
 - 1.4 (schema 1.3): every resolved row action carries `rowKey`, the row key of its row (the same value as the

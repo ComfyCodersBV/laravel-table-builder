@@ -2,6 +2,12 @@
 
 All notable changes to `laravel-table-builder` will be documented in this file.
 
+## 1.6.0 - 2026-11-23
+* A table takes `bulkActionsAlwaysVisible()`: the renderer keeps the bulk actions bar visible when no rows are
+  selected, with its actions disabled until a row is. The payload carries `bulkActionsAlwaysVisible` (`false` by
+  default); `bulkActionsAlwaysVisible(false)` turns it off again.
+* `SCHEMA_VERSION` is now `1.5`.
+
 ## 1.5.0 - 2026-11-07
 * A column takes `headerClasses`: classes for its header cell, sent as `head_class`. The `classes` of a column keep
   reaching the body and totals cells only, so existing tables render as before.

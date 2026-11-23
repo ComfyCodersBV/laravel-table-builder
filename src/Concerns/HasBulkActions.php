@@ -13,6 +13,8 @@ trait HasBulkActions
      */
     protected array $bulkActions = [];
 
+    protected bool $bulkActionsAlwaysVisible = false;
+
     public function getBulkActions(): array
     {
         return $this->bulkActions;
@@ -21,6 +23,13 @@ trait HasBulkActions
     public function hasBulkActions(): bool
     {
         return ! empty($this->bulkActions);
+    }
+
+    public function bulkActionsAlwaysVisible(bool $enabled = true): self
+    {
+        $this->bulkActionsAlwaysVisible = $enabled;
+
+        return $this;
     }
 
     /**
