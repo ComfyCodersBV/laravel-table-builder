@@ -53,7 +53,7 @@ class TableBuilder implements Arrayable, JsonSerializable
     use HasSearchInputs;
     use HasTotals;
 
-    public const SCHEMA_VERSION = '1.4';
+    public const SCHEMA_VERSION = '1.5';
 
     const DEFAULT_NAME = 'default';
 
@@ -417,6 +417,7 @@ class TableBuilder implements Arrayable, JsonSerializable
             'perPageOptions' => $this->perPageOptions,
             'defaultSort' => $this->defaultSort,
             'bulkActions' => $this->bulkActions,
+            'bulkActionsAlwaysVisible' => $this->bulkActionsAlwaysVisible,
             'rowLinks' => $this->rowLinks->toArray(),
             'rowLinkType' => $this->rowLinkType,
             'rowLinkTarget' => $this->rowLinkTarget,

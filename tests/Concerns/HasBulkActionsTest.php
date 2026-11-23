@@ -78,3 +78,14 @@ it('exposes the bulk action payload with a signed url', function () {
         ->and($payload['url'])->toContain('signature=')
         ->and($payload['confirm'])->toBeTrue();
 });
+
+it('hides the bulk actions bar without a selection by default', function () {
+    expect(TableBuilder::for([])->toArray()['bulkActionsAlwaysVisible'])->toBeFalse();
+});
+
+it('keeps the bulk actions bar visible without a selection when asked', function () {
+    $table = TableBuilder::for([])->bulkActionsAlwaysVisible();
+
+    expect($table->toArray()['bulkActionsAlwaysVisible'])->toBeTrue()
+        ->and($table->bulkActionsAlwaysVisible(false)->toArray()['bulkActionsAlwaysVisible'])->toBeFalse();
+});
