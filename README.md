@@ -37,6 +37,8 @@ that can be ignored safely.
 
 ## Payload additions per version
 
+- 1.7 (schema 1.6): tables take `searchPlacement('inline'|'above')`, sent as `searchPlacement`;
+  `TableBuilder::defaultSearchPlacement()` sets it app-wide.
 - 1.6 (schema 1.5): tables take `bulkActionsAlwaysVisible()`, sent as `bulkActionsAlwaysVisible`.
 - 1.5 (schema 1.4): columns take `headerClasses` and `hideBelow` (`head_class` and `hide_below` in the payload);
   tables take `gridBelow()`, sent as `gridBelow`.

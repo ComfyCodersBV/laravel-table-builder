@@ -53,7 +53,7 @@ class TableBuilder implements Arrayable, JsonSerializable
     use HasSearchInputs;
     use HasTotals;
 
-    public const SCHEMA_VERSION = '1.5';
+    public const SCHEMA_VERSION = '1.6';
 
     const DEFAULT_NAME = 'default';
 
@@ -119,6 +119,8 @@ class TableBuilder implements Arrayable, JsonSerializable
         }
 
         $this->perPageOptions(static::$defaultPerPageOptions);
+
+        $this->searchPlacement = static::$defaultSearchPlacement;
     }
 
     public static function for($resource): QueryBuilder|static
@@ -414,6 +416,7 @@ class TableBuilder implements Arrayable, JsonSerializable
             'pagination' => $pagination,
             'filters' => $this->filters()->values(),
             'searchInputs' => $this->searchInputs()->map->toArray()->toArray(),
+            'searchPlacement' => $this->searchPlacement,
             'perPageOptions' => $this->perPageOptions,
             'defaultSort' => $this->defaultSort,
             'bulkActions' => $this->bulkActions,

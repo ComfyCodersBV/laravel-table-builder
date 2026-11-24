@@ -8,6 +8,7 @@ use TranquilTools\TableBuilder\TableBuilder;
 
 afterEach(function () {
     TableBuilder::defaultGlobalSearch(false);
+    TableBuilder::defaultSearchPlacement('inline');
 });
 
 it('searches the key column when no columns are given', function () {
@@ -89,3 +90,22 @@ it('has no search filters enabled without values', function () {
 
     expect($table->hasSearchFiltersEnabled())->toBeFalse();
 });
+
+it('places the search inline by default', function () {
+    expect(TableBuilder::for([])->toArray()['searchPlacement'])->toBe('inline');
+});
+
+it('places the search above the other controls when asked per table', function () {
+    expect(TableBuilder::for([])->searchPlacement('above')->toArray()['searchPlacement'])->toBe('above');
+});
+
+it('applies the app wide search placement to every new table and lets a table override it', function () {
+    TableBuilder::defaultSearchPlacement('above');
+
+    expect(TableBuilder::for([])->toArray()['searchPlacement'])->toBe('above')
+        ->and(TableBuilder::for([])->searchPlacement('inline')->toArray()['searchPlacement'])->toBe('inline');
+});
+
+it('refuses an unknown search placement', function () {
+    TableBuilder::for([])->searchPlacement('below');
+})->throws(InvalidArgumentException::class);

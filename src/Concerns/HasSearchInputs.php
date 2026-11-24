@@ -7,6 +7,7 @@ namespace TranquilTools\TableBuilder\Concerns;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
+use InvalidArgumentException;
 use TranquilTools\TableBuilder\Components\SearchInput;
 use TranquilTools\TableBuilder\Support\TableTranslations;
 use TranquilTools\TableBuilder\TableBuilder;
@@ -16,6 +17,12 @@ trait HasSearchInputs
     protected Collection $searchInputs;
 
     protected static bool|string $defaultGlobalSearch = false;
+
+    public const SEARCH_PLACEMENTS = ['inline', 'above'];
+
+    protected string $searchPlacement = 'inline';
+
+    protected static string $defaultSearchPlacement = 'inline';
 
     private static function normalizeSearchColumnsWithMethod(array $keys): array
     {
@@ -91,6 +98,27 @@ trait HasSearchInputs
         static::$defaultGlobalSearch = $label !== false
             ? trans($label).'...'
             : false;
+    }
+
+    public static function defaultSearchPlacement(string $placement): void
+    {
+        static::$defaultSearchPlacement = self::validSearchPlacement($placement);
+    }
+
+    public function searchPlacement(string $placement): self
+    {
+        $this->searchPlacement = self::validSearchPlacement($placement);
+
+        return $this;
+    }
+
+    private static function validSearchPlacement(string $placement): string
+    {
+        if (! in_array($placement, self::SEARCH_PLACEMENTS, true)) {
+            throw new InvalidArgumentException("Unknown search placement [{$placement}].");
+        }
+
+        return $placement;
     }
 
     public function withGlobalSearch(?string $label = null, array $columns = []): self

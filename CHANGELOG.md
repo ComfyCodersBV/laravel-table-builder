@@ -2,6 +2,13 @@
 
 All notable changes to `laravel-table-builder` will be documented in this file.
 
+## 1.7.0 - 2026-11-24
+* A table takes `searchPlacement('inline'|'above')`: `above` asks the renderer to put the global search on its own row
+  above the filters, pagination and other toolbar buttons. `TableBuilder::defaultSearchPlacement('above')` sets it for
+  every table of the app; a table's own `searchPlacement()` still wins. The payload carries `searchPlacement`
+  (`inline` by default), and an unknown placement throws an `InvalidArgumentException`.
+* `SCHEMA_VERSION` is now `1.6`.
+
 ## 1.6.0 - 2026-11-23
 * A table takes `bulkActionsAlwaysVisible()`: the renderer keeps the bulk actions bar visible when no rows are
   selected, with its actions disabled until a row is. The payload carries `bulkActionsAlwaysVisible` (`false` by
