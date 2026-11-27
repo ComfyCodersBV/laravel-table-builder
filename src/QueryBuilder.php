@@ -281,9 +281,15 @@ class QueryBuilder extends TableBuilder
 
     private function applySearchInputs()
     {
-        $this->searchInputs()->filter->value->each(
-            fn (SearchInput $searchInput) => $this->applyConstraint($searchInput->columns, $searchInput->value)
-        );
+        $this->searchInputs()->filter->value->each(function (SearchInput $searchInput) {
+            $term = $searchInput->normalizedValue();
+
+            if (is_null($term) || trim($term) === '') {
+                return;
+            }
+
+            $this->applyConstraint($searchInput->columns, $term);
+        });
     }
 
     private function applySortingAndEagerLoading(): void

@@ -29,6 +29,18 @@ on purpose: one documentation site, one version stream, no duplication.
 
 The boundary rule: **what produces the payload belongs here, what renders it belongs in a renderer.**
 
+## Normalizing the search term
+
+A search input takes a `normalize` callable that transforms the typed term before it is applied, so a phone number
+typed as `06 1234 5678` finds `0612345678`. It runs on the whole term, before the term is split into words. A result
+that is empty skips the search input. The payload keeps the value as typed, so the schema does not change.
+
+```php
+$table->column('phone', searchable: true, normalizeSearch: fn (string $term) => str_replace(' ', '', $term));
+$table->withGlobalSearch(columns: ['phone', 'name'], normalize: fn (string $term) => trim($term));
+$table->searchInput(key: 'phone', normalize: fn (string $term) => preg_replace('/\D/', '', $term));
+```
+
 ## The schema contract
 
 `TableBuilder::SCHEMA_VERSION` is emitted as `schemaVersion` in every payload. A renderer compares it against the

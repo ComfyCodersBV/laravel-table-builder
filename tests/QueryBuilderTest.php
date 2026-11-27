@@ -342,3 +342,37 @@ it('leaves the table query untouched after a bulk action', function () {
 
     expect(tableColumn($table->toArray()['data'], 'name'))->toBe(['Chair', 'Bench']);
 });
+
+it('searches with the term as typed when no normalizer is given', function () {
+    $table = productTable('/?filter[global]=BBB 2');
+    $table->column('name')->withGlobalSearch(columns: ['sku'])->parseTerms(false)->paginate(10);
+
+    expect($table->toArray()['data'])->toBeEmpty();
+});
+
+it('normalizes the global search term before it is applied', function () {
+    $table = productTable('/?filter[global]=BBB 2');
+    $table->column('name')
+        ->withGlobalSearch(columns: ['sku'], normalize: fn (string $term) => str_replace(' ', '-', $term))
+        ->parseTerms(false)
+        ->paginate(10);
+
+    expect(tableColumn($table->toArray()['data'], 'sku'))->toBe(['BBB-2']);
+});
+
+it('normalizes the term of a searchable column before the term is split', function () {
+    $table = productTable('/?filter[sku]=aaa 1');
+    $table->column('sku', searchable: true, normalizeSearch: fn (string $term) => str_replace(' ', '-', $term))
+        ->paginate(10);
+
+    expect(tableColumn($table->toArray()['data'], 'sku'))->toBe(['AAA-1']);
+});
+
+it('skips a search input whose normalized term is empty', function () {
+    $table = productTable('/?filter[global]=- -');
+    $table->column('name')
+        ->withGlobalSearch(columns: ['name'], normalize: fn (string $term) => trim(str_replace('-', '', $term)))
+        ->paginate(10);
+
+    expect($table->toArray()['data'])->toHaveCount(3);
+});

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace TranquilTools\TableBuilder\Concerns;
 
+use Closure;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -39,7 +40,8 @@ trait HasSearchInputs
         array|string $key,
         ?string $label = null,
         ?string $defaultValue = null,
-        array $columns = []
+        array $columns = [],
+        ?callable $normalize = null,
     ): self {
         if (empty($columns)) {
             $columns = Arr::sort(Arr::wrap($key));
@@ -58,6 +60,7 @@ trait HasSearchInputs
             columns: $columns,
             label: $label ?: Str::headline($key),
             value: $defaultValue,
+            normalize: is_null($normalize) ? null : Closure::fromCallable($normalize),
         ))->values();
 
         return $this;
@@ -121,12 +124,13 @@ trait HasSearchInputs
         return $placement;
     }
 
-    public function withGlobalSearch(?string $label = null, array $columns = []): self
+    public function withGlobalSearch(?string $label = null, array $columns = [], ?callable $normalize = null): self
     {
         return $this->searchInput(
             key: TableBuilder::GLOBAL_SEARCH_KEY,
             label: $label ?: TableTranslations::get('search').'...',
-            columns: $columns
+            columns: $columns,
+            normalize: $normalize,
         );
     }
 

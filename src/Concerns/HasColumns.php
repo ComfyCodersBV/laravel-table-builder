@@ -46,6 +46,7 @@ trait HasColumns
         bool $export = true,
         array|string|null $headerClasses = null,
         ?string $hideBelow = null,
+        ?callable $normalizeSearch = null,
     ): self {
         $key = $key !== null ? $key : Str::kebab($label);
         $label = $label !== null ? $label : Str::headline(str_replace('.', ' ', $key));
@@ -86,6 +87,7 @@ trait HasColumns
         return $this->searchInput(
             key: $key,
             label: $label,
+            normalize: $normalizeSearch,
         );
     }
 

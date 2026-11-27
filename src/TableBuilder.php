@@ -508,7 +508,11 @@ class TableBuilder implements Arrayable, JsonSerializable
         }
 
         $this->searchInputs()->filter->value->each(function ($searchInput) {
-            $term = strtolower($searchInput->value);
+            $term = strtolower((string) $searchInput->normalizedValue());
+
+            if (trim($term) === '') {
+                return;
+            }
 
             $this->resource = $this->resource->filter(function ($item) use ($searchInput, $term) {
                 foreach (array_keys($searchInput->columns) as $column) {
