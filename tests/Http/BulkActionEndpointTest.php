@@ -38,6 +38,19 @@ class FilteredEndpointProductsTable extends EndpointProductsTable
     }
 }
 
+class NormalizedEndpointProductsTable extends EndpointProductsTable
+{
+    public function configure(TableBuilder $table): void
+    {
+        parent::configure($table);
+
+        $table->withGlobalSearch(
+            columns: ['name'],
+            normalize: fn (string $term) => str_replace('Tbl', 'Table', $term),
+        );
+    }
+}
+
 class ForbiddenProductsTable extends EndpointProductsTable
 {
     public function authorize(Request $request): bool
@@ -84,6 +97,18 @@ it('applies the filters of the signed page query when all rows are selected', fu
     $this->post($url, ['ids' => ['*']])->assertRedirect();
 
     expect(Product::pluck('name')->all())->toBe(['Table']);
+});
+
+it('normalizes the search term of the signed page query when all rows are selected', function () {
+    $url = bulkActionUrl(NormalizedEndpointProductsTable::class, [
+        'normalized_endpoint_products_filter' => [
+            'global' => 'Tbl',
+        ],
+    ]);
+
+    $this->post($url, ['ids' => ['*']])->assertRedirect();
+
+    expect(Product::pluck('name')->all())->toBe(['Chair']);
 });
 
 it('applies the posted table state when all rows are selected', function () {

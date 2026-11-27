@@ -510,7 +510,7 @@ class TableBuilder implements Arrayable, JsonSerializable
         $this->searchInputs()->filter->value->each(function ($searchInput) {
             $term = strtolower((string) $searchInput->normalizedValue());
 
-            if (trim($term) === '') {
+            if (! is_null($searchInput->normalize) && trim($term) === '') {
                 return;
             }
 

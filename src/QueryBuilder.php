@@ -284,7 +284,7 @@ class QueryBuilder extends TableBuilder
         $this->searchInputs()->filter->value->each(function (SearchInput $searchInput) {
             $term = $searchInput->normalizedValue();
 
-            if (is_null($term) || trim($term) === '') {
+            if (! is_null($searchInput->normalize) && trim((string) $term) === '') {
                 return;
             }
 

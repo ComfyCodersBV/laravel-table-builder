@@ -361,11 +361,36 @@ it('normalizes the global search term before it is applied', function () {
 });
 
 it('normalizes the term of a searchable column before the term is split', function () {
-    $table = productTable('/?filter[sku]=aaa 1');
-    $table->column('sku', searchable: true, normalizeSearch: fn (string $term) => str_replace(' ', '-', $term))
-        ->paginate(10);
+    $normalize = fn (string $term) => $term === 'xx yy' ? 'AAA-1' : $term;
 
-    expect(tableColumn($table->toArray()['data'], 'sku'))->toBe(['AAA-1']);
+    $plain = productTable('/?filter[sku]=xx yy');
+    $plain->column('sku', searchable: true)->paginate(10);
+
+    $normalized = productTable('/?filter[sku]=xx yy');
+    $normalized->column('sku', searchable: true, normalizeSearch: $normalize)->paginate(10);
+
+    expect($plain->toArray()['data'])->toBeEmpty()
+        ->and(tableColumn($normalized->toArray()['data'], 'sku'))->toBe(['AAA-1']);
+});
+
+it('normalizes the global search term before the term is split', function () {
+    $normalize = fn (string $term) => $term === 'xx yy' ? 'AAA-1' : $term;
+
+    $plain = productTable('/?filter[global]=xx yy');
+    $plain->column('name')->withGlobalSearch(columns: ['sku'])->paginate(10);
+
+    $normalized = productTable('/?filter[global]=xx yy');
+    $normalized->column('name')->withGlobalSearch(columns: ['sku'], normalize: $normalize)->paginate(10);
+
+    expect($plain->toArray()['data'])->toBeEmpty()
+        ->and(tableColumn($normalized->toArray()['data'], 'sku'))->toBe(['AAA-1']);
+});
+
+it('keeps searching a whitespace only term as typed without a normalizer', function () {
+    $table = productTable('/?filter[global]=%20');
+    $table->column('name')->withGlobalSearch(columns: ['name'])->parseTerms(false)->paginate(10);
+
+    expect($table->toArray()['data'])->toBeEmpty();
 });
 
 it('skips a search input whose normalized term is empty', function () {
