@@ -2,6 +2,13 @@
 
 All notable changes to `laravel-table-builder` will be documented in this file.
 
+## 1.8.0 - 2026-11-27
+* `searchInput()` and `withGlobalSearch()` take a `normalize` callable, and `column()` takes `normalizeSearch`, that
+  transform the typed search term before it is applied, for example to strip spaces from a phone number. It runs on the
+  whole term before the term is split into words, also for a collection resource, and a search input whose normalized
+  term is empty is skipped. A global search bar has one normalizer for all its columns, and `normalizeSearch` needs
+  `searchable: true`. Without it nothing changes, and the payload keeps the value as typed.
+
 ## 1.7.0 - 2026-11-24
 * A table takes `searchPlacement('inline'|'above')`: `above` asks the renderer to put the global search on its own row
   above the filters, pagination and other toolbar buttons. `TableBuilder::defaultSearchPlacement('above')` sets it for

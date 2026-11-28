@@ -207,6 +207,32 @@ it('matches a collection resource search case insensitively on nested keys', fun
     expect($table->toArray()['data'])->toHaveCount(1);
 });
 
+it('normalizes the search term of a collection resource', function () {
+    $request = Request::create('/?filter[phone]=06 1234 5678');
+
+    $table = new TableBuilder(collect([
+        ['phone' => '0612345678'],
+        ['phone' => '0687654321'],
+    ]), $request);
+
+    $table->searchInput(key: 'phone', normalize: fn (string $term) => str_replace(' ', '', $term));
+
+    $data = $table->toArray()['data'];
+
+    expect($data)->toHaveCount(1)
+        ->and($data[0]['phone'])->toBe('0612345678');
+});
+
+it('does not match a collection resource search with spaces without a normalizer', function () {
+    $request = Request::create('/?filter[phone]=06 1234 5678');
+
+    $table = new TableBuilder(collect([['phone' => '0612345678']]), $request);
+
+    $table->searchInput('phone');
+
+    expect($table->toArray()['data'])->toBeEmpty();
+});
+
 it('loads the resource only once', function () {
     $table = TableBuilder::for(collect([['name' => 'Chair']]));
 
