@@ -57,6 +57,17 @@ $table->column('subscribed_count', url: fn (MailingList $list) => route('subscri
 ]));
 ```
 
+## Table density
+
+A table takes `density('normal'|'compact')`. `compact` asks the renderer for smaller cell and header padding, so more
+rows fit on screen. Set it for every table of the app in a service provider; a table's own `density()` still wins.
+
+```php
+TableBuilder::defaultDensity('compact');
+
+$table->density('normal');
+```
+
 ## The schema contract
 
 `TableBuilder::SCHEMA_VERSION` is emitted as `schemaVersion` in every payload. A renderer compares it against the
@@ -65,6 +76,8 @@ that can be ignored safely.
 
 ## Payload additions per version
 
+- 1.11 (schema 1.9): tables take `density('normal'|'compact')`, sent as `density`; `TableBuilder::defaultDensity()`
+  sets it app-wide.
 - 1.10 (schema 1.8): columns take a `url` callable. The payload carries `columnLinks`, per row a map of column key to
   url, in the same order as `rowLinks`.
 - 1.9 (schema 1.7): `rowLink()` takes a `method`, sent as `rowLinkMethod` (`get` by default). A non-GET row link

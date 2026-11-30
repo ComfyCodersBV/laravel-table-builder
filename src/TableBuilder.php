@@ -23,6 +23,7 @@ use Spatie\QueryBuilder\QueryBuilder as SpatieQueryBuilder;
 use TranquilTools\TableBuilder\Components\Column;
 use TranquilTools\TableBuilder\Concerns\HasBulkActions;
 use TranquilTools\TableBuilder\Concerns\HasColumns;
+use TranquilTools\TableBuilder\Concerns\HasDensity;
 use TranquilTools\TableBuilder\Concerns\HasEmptyState;
 use TranquilTools\TableBuilder\Concerns\HasExport;
 use TranquilTools\TableBuilder\Concerns\HasFilters;
@@ -41,6 +42,7 @@ class TableBuilder implements Arrayable, JsonSerializable
     use Conditionable;
     use HasBulkActions;
     use HasColumns;
+    use HasDensity;
     use HasEmptyState;
     use HasExport;
     use HasFilters;
@@ -53,7 +55,7 @@ class TableBuilder implements Arrayable, JsonSerializable
     use HasSearchInputs;
     use HasTotals;
 
-    public const SCHEMA_VERSION = '1.8';
+    public const SCHEMA_VERSION = '1.9';
 
     const DEFAULT_NAME = 'default';
 
@@ -430,6 +432,7 @@ class TableBuilder implements Arrayable, JsonSerializable
             'columnLinks' => $columnLinks,
             'cellClass' => $this->cellClass,
             'headClass' => $this->headClass,
+            'density' => $this->getDensity(),
             'rowActions' => $rowActions,
             'emptyState' => $this->emptyState,
             'rowKey' => $this->rowKeyName(),
