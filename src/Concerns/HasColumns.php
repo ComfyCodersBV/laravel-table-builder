@@ -47,6 +47,7 @@ trait HasColumns
         array|string|null $headerClasses = null,
         ?string $hideBelow = null,
         ?callable $normalizeSearch = null,
+        ?callable $url = null,
     ): self {
         $key = $key !== null ? $key : Str::kebab($label);
         $label = $label !== null ? $label : Str::headline(str_replace('.', ' ', $key));
@@ -78,6 +79,7 @@ trait HasColumns
             export: $export,
             headerClasses: $headerClasses,
             hideBelow: $hideBelow,
+            url: is_null($url) ? null : Closure::fromCallable($url),
         ))->values();
 
         if (! $searchable) {
@@ -89,6 +91,28 @@ trait HasColumns
             label: $label,
             normalize: $normalizeSearch,
         );
+    }
+
+    /**
+     * @return array<int, array<string, string>>
+     */
+    protected function resolveColumnLinks(Collection $items): array
+    {
+        $linkedColumns = $this->columns->filter(fn (Column $column): bool => $column->hasUrl());
+
+        if ($linkedColumns->isEmpty()) {
+            return [];
+        }
+
+        return $items
+            ->map(fn (mixed $item): array => $linkedColumns
+                ->mapWithKeys(fn (Column $column): array => [
+                    $column->key => $column->urlFor($item),
+                ])
+                ->filter()
+                ->all())
+            ->values()
+            ->all();
     }
 
     public function columns(): Collection

@@ -3,7 +3,9 @@
 declare(strict_types=1);
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use TranquilTools\TableBuilder\TableBuilder;
+use TranquilTools\TableBuilder\Tests\Fixtures\Product;
 
 afterEach(function () {
     TableBuilder::defaultHighlightFirstColumn(false);
@@ -218,4 +220,57 @@ it('hides the column toggle when the table turns it off', function () {
 
     expect($withoutToggle->toArray()['columnToggle'])->toBeFalse()
         ->and($toggleOff->toArray()['columnToggle'])->toBeFalse();
+});
+
+it('resolves a column url per row', function () {
+    $table = TableBuilder::for([
+        ['id' => 1, 'count' => 3],
+        ['id' => 2, 'count' => 5],
+    ]);
+    $table->column('count', url: fn (array $row): string => "/subscribers?list={$row['id']}");
+
+    expect($table->toArray()['columnLinks'])->toBe([
+        ['count' => '/subscribers?list=1'],
+        ['count' => '/subscribers?list=2'],
+    ]);
+});
+
+it('leaves a column without a link on rows where the url callable returns null', function () {
+    $table = TableBuilder::for([
+        ['id' => 1, 'count' => 0],
+        ['id' => 2, 'count' => 5],
+    ]);
+    $table->column('name')
+        ->column('count', url: fn (array $row): ?string => $row['count'] > 0 ? "/subscribers?list={$row['id']}" : null);
+
+    expect($table->toArray()['columnLinks'])->toBe([
+        [],
+        ['count' => '/subscribers?list=2'],
+    ]);
+});
+
+it('sends no column links when no column has a url', function () {
+    $table = TableBuilder::for([['id' => 1, 'count' => 3]]);
+    $table->column('count');
+
+    expect($table->toArray()['columnLinks'])->toBe([]);
+});
+
+it('passes the row model to the column url callable without extra queries', function () {
+    Product::create(['name' => 'Chair', 'sku' => 'SKU-1']);
+    Product::create(['name' => 'Table', 'sku' => 'SKU-2']);
+
+    $table = TableBuilder::for(Product::query());
+    $table->column('name', url: fn (Product $product): string => "/products/{$product->sku}");
+    $table->toArray();
+
+    DB::enableQueryLog();
+
+    $payload = $table->toArray();
+
+    expect(DB::getQueryLog())->toBe([])
+        ->and($payload['columnLinks'])->toBe([
+            ['name' => '/products/SKU-1'],
+            ['name' => '/products/SKU-2'],
+        ]);
 });
