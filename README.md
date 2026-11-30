@@ -53,6 +53,8 @@ that can be ignored safely.
 
 ## Payload additions per version
 
+- 1.9 (schema 1.7): `rowLink()` takes a `method`, sent as `rowLinkMethod` (`get` by default). A non-GET row link
+  cannot be a modal, a plain href or open in a new tab.
 - 1.7 (schema 1.6): tables take `searchPlacement('inline'|'above')`, sent as `searchPlacement`;
   `TableBuilder::defaultSearchPlacement()` sets it app-wide.
 - 1.6 (schema 1.5): tables take `bulkActionsAlwaysVisible()`, sent as `bulkActionsAlwaysVisible`.

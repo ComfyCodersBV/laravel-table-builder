@@ -54,6 +54,7 @@ it('exposes the configured payload keys', function () {
         'bulkActions',
         'rowLinks',
         'rowLinkType',
+        'rowLinkMethod',
         'cellClass',
         'headClass',
     ])
