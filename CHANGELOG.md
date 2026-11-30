@@ -2,6 +2,12 @@
 
 All notable changes to `laravel-table-builder` will be documented in this file.
 
+## 1.9.0 - 2026-11-30
+* `rowLink()` takes a `method` (`get`, `post`, `put`, `patch` or `delete`, `get` by default), sent as `rowLinkMethod`,
+  so a row click can send a non-GET request, for example to switch into a company. An unknown method throws an
+  `InvalidArgumentException`, as does a non-GET row link combined with `modal`, `href` or `newTab`.
+* `SCHEMA_VERSION` is now `1.7`.
+
 ## 1.8.0 - 2026-11-27
 * `searchInput()` and `withGlobalSearch()` take a `normalize` callable, and `column()` takes `normalizeSearch`, that
   transform the typed search term before it is applied, for example to strip spaces from a phone number. It runs on the

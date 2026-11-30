@@ -8,6 +8,8 @@ use Exception;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
+use InvalidArgumentException;
+use TranquilTools\TableBuilder\Components\RowAction;
 
 trait HasResource
 {
@@ -17,11 +19,29 @@ trait HasResource
 
     public string $rowLinkTarget = '_self';
 
+    public string $rowLinkMethod = 'get';
+
     protected string $primaryKey = '';
 
-    public function rowLink(callable $callback, bool $modal = false, bool $href = false, bool $newTab = false): self
-    {
+    public function rowLink(
+        callable $callback,
+        bool $modal = false,
+        bool $href = false,
+        bool $newTab = false,
+        string $method = 'get',
+    ): self {
+        $method = strtolower($method);
+
+        if (! in_array($method, RowAction::METHODS, true)) {
+            throw new InvalidArgumentException('Row link method must be one of: '.implode(', ', RowAction::METHODS).'.');
+        }
+
+        if ($method !== 'get' && ($modal || $href || $newTab)) {
+            throw new InvalidArgumentException('A row link can only be a modal, a plain href or open in a new tab with the get method.');
+        }
+
         $this->rowLinkCallable = $callback;
+        $this->rowLinkMethod = $method;
 
         $this->rowLinkType = $modal ? 'modal' : ($href ? 'href' : 'link');
         $this->rowLinkTarget = $newTab ? '_blank' : '_self';

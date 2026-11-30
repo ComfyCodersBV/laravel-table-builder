@@ -99,3 +99,29 @@ it('takes the row key from the models of a collection resource', function () {
 
     expect(TableBuilder::for(collect([$ticket]))->toArray()['rowKey'])->toBe('uuid');
 });
+
+it('sends a row link with the get method by default', function () {
+    $table = TableBuilder::for([['id' => 1]]);
+    $table->rowLink(fn (array $row) => "/products/{$row['id']}");
+
+    expect($table->toArray()['rowLinkMethod'])->toBe('get');
+});
+
+it('sends the method of a row link', function () {
+    $table = TableBuilder::for([['id' => 1]]);
+    $table->rowLink(fn (array $row) => "/companies/{$row['id']}/switch", method: 'POST');
+
+    expect($table->toArray()['rowLinkMethod'])->toBe('post');
+});
+
+it('rejects an unknown row link method', function () {
+    TableBuilder::for([['id' => 1]])->rowLink(fn (array $row) => '/products', method: 'options');
+})->throws(InvalidArgumentException::class, 'Row link method must be one of: get, post, put, patch, delete.');
+
+it('rejects a non-get row link that opens as a modal, href or new tab', function (array $arguments) {
+    TableBuilder::for([['id' => 1]])->rowLink(fn (array $row) => '/products', ...[...$arguments, 'method' => 'post']);
+})->with([
+    'modal' => [['modal' => true]],
+    'href' => [['href' => true]],
+    'new tab' => [['newTab' => true]],
+])->throws(InvalidArgumentException::class);
