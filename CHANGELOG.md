@@ -2,6 +2,12 @@
 
 All notable changes to `laravel-table-builder` will be documented in this file.
 
+## 1.11.0 - 2026-11-30
+* A table takes `density('normal'|'compact')`: `compact` asks the renderer for smaller cell and header padding.
+  `TableBuilder::defaultDensity('compact')` sets it for every table of the app; a table's own `density()` still wins.
+  The payload carries `density` (`normal` by default), and an unknown density throws an `InvalidArgumentException`.
+* `SCHEMA_VERSION` is now `1.9`.
+
 ## 1.10.0 - 2026-11-30
 * `column()` takes a `url` callable that receives the row and returns the url its cell links to, or `null` for no link
   on that row. The payload carries `columnLinks`: per row, in the same order as `rowLinks`, a map of column key to url
