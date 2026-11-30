@@ -53,7 +53,7 @@ class TableBuilder implements Arrayable, JsonSerializable
     use HasSearchInputs;
     use HasTotals;
 
-    public const SCHEMA_VERSION = '1.7';
+    public const SCHEMA_VERSION = '1.8';
 
     const DEFAULT_NAME = 'default';
 
@@ -400,10 +400,12 @@ class TableBuilder implements Arrayable, JsonSerializable
         $items = $data instanceof Collection ? $data : (is_array($data) ? collect($data) : null);
 
         $rowActions = [];
+        $columnLinks = [];
         $totals = null;
 
         if ($items !== null) {
             $rowActions = $this->resolveRowActions($items);
+            $columnLinks = $this->resolveColumnLinks($items);
             $totals = $this->resolveTotals($items);
             $data = $items->map(fn ($item) => $this->transformItem($item))->all();
         }
@@ -425,6 +427,7 @@ class TableBuilder implements Arrayable, JsonSerializable
             'rowLinkType' => $this->rowLinkType,
             'rowLinkTarget' => $this->rowLinkTarget,
             'rowLinkMethod' => $this->rowLinkMethod,
+            'columnLinks' => $columnLinks,
             'cellClass' => $this->cellClass,
             'headClass' => $this->headClass,
             'rowActions' => $rowActions,

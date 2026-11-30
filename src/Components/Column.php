@@ -38,6 +38,7 @@ class Column implements Arrayable
         public bool $export = true,
         public array|string|null $headerClasses = null,
         public ?string $hideBelow = null,
+        public ?Closure $url = null,
     ) {
         $this->classes = self::cssClasses($classes);
         $this->headerClasses = self::cssClasses($headerClasses);
@@ -107,6 +108,22 @@ class Column implements Arrayable
             'clickable' => $this->clickable,
             'boolean' => $this->boolean,
         ];
+    }
+
+    public function hasUrl(): bool
+    {
+        return ! is_null($this->url);
+    }
+
+    public function urlFor(mixed $item): ?string
+    {
+        if (is_null($this->url)) {
+            return null;
+        }
+
+        $url = call_user_func($this->url, $item);
+
+        return is_string($url) && $url !== '' ? $url : null;
     }
 
     public function getDataFromItem($item)

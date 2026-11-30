@@ -45,6 +45,18 @@ $table->withGlobalSearch(columns: ['phone', 'name'], normalize: fn (string $term
 $table->searchInput(key: 'phone', normalize: fn (string $term) => preg_replace('/\D/', '', $term));
 ```
 
+## Linking a cell
+
+A column takes a `url` callable that receives the row and returns the url its cell links to, or `null` for no link on
+that row. The url is resolved from the rows already loaded, so it adds no queries. A renderer shows the cell as a link
+that does not trigger the row link.
+
+```php
+$table->column('subscribed_count', url: fn (MailingList $list) => route('subscribers.index', [
+    'filter' => ['list' => $list->id],
+]));
+```
+
 ## The schema contract
 
 `TableBuilder::SCHEMA_VERSION` is emitted as `schemaVersion` in every payload. A renderer compares it against the
@@ -53,6 +65,8 @@ that can be ignored safely.
 
 ## Payload additions per version
 
+- 1.10 (schema 1.8): columns take a `url` callable. The payload carries `columnLinks`, per row a map of column key to
+  url, in the same order as `rowLinks`.
 - 1.9 (schema 1.7): `rowLink()` takes a `method`, sent as `rowLinkMethod` (`get` by default). A non-GET row link
   cannot be a modal, a plain href or open in a new tab.
 - 1.7 (schema 1.6): tables take `searchPlacement('inline'|'above')`, sent as `searchPlacement`;

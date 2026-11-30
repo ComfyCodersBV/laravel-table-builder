@@ -2,6 +2,12 @@
 
 All notable changes to `laravel-table-builder` will be documented in this file.
 
+## 1.10.0 - 2026-11-30
+* `column()` takes a `url` callable that receives the row and returns the url its cell links to, or `null` for no link
+  on that row. The payload carries `columnLinks`: per row, in the same order as `rowLinks`, a map of column key to url
+  holding only the columns that link on that row. It is an empty list when no column has a `url`.
+* `SCHEMA_VERSION` is now `1.8`.
+
 ## 1.9.0 - 2026-11-30
 * `rowLink()` takes a `method` (`get`, `post`, `put`, `patch` or `delete`, `get` by default), sent as `rowLinkMethod`,
   so a row click can send a non-GET request, for example to switch into a company. An unknown method throws an
