@@ -2,6 +2,11 @@
 
 All notable changes to `laravel-table-builder` will be documented in this file.
 
+## 1.11.1 - 2026-12-01
+* A select filter payload carries `optionList`, the options as an ordered list of `value` and `label`, next to `options`.
+  A JSON object lists integer-like keys first, so filter options keyed by id (`pluck('name', 'id')`) pushed the "show all" option to the bottom of the select.
+  `options` is unchanged, so older renderers keep working.
+
 ## 1.11.0 - 2026-11-30
 * A table takes `density('normal'|'compact')`: `compact` asks the renderer for smaller cell and header padding.
   `TableBuilder::defaultDensity('compact')` sets it for every table of the app; a table's own `density()` still wins.

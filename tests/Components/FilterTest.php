@@ -45,6 +45,17 @@ it('exposes the prepended options in the payload', function () {
     expect(filter()->toArray()['options'])->toHaveKey('');
 });
 
+it('sends the options as an ordered list with the no filter option first', function () {
+    $filter = filter(['options' => [2 => 'Company B', 1 => 'Company A', 10 => 'Company C']]);
+
+    expect($filter->toArray()['optionList'])->toBe([
+        ['value' => '', 'label' => '-'],
+        ['value' => '2', 'label' => 'Company B'],
+        ['value' => '1', 'label' => 'Company A'],
+        ['value' => '10', 'label' => 'Company C'],
+    ]);
+});
+
 it('clones every property', function () {
     $original = filter(['value' => '1']);
     $clone = $original->clone();

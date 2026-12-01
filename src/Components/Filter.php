@@ -128,12 +128,30 @@ class Filter implements Arrayable
         return $options;
     }
 
+    /**
+     * @return list<array{value: string, label: string}>
+     */
+    public function optionList(): array
+    {
+        $list = [];
+
+        foreach ($this->options() as $value => $label) {
+            $list[] = [
+                'value' => (string) $value,
+                'label' => (string) $label,
+            ];
+        }
+
+        return $list;
+    }
+
     public function toArray(): array
     {
         $array = [
             'key' => $this->key,
             'label' => $this->label,
             'options' => $this->options(),
+            'optionList' => $this->optionList(),
             'value' => $this->value,
             'type' => $this->type,
         ];
