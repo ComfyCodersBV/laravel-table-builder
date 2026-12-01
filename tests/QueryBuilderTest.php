@@ -150,6 +150,23 @@ it('searches a plain database query builder', function () {
     expect(tableColumn($table->toArray()['data'], 'name'))->toBe(['Table']);
 });
 
+it('matches percent signs and underscores in a search term literally', function () {
+    Product::create(['name' => '50% off', 'sku' => 'DDD_4', 'price' => 5, 'is_active' => true]);
+
+    $percent = productTable('/?filter[global]=%25');
+    $percent->column('name')->withGlobalSearch(columns: ['name']);
+
+    $underscore = productTable('/?filter[global]=D_4');
+    $underscore->column('name')->withGlobalSearch(columns: ['sku']);
+
+    $wildcardLookalike = productTable('/?filter[global]=A_A');
+    $wildcardLookalike->column('name')->withGlobalSearch(columns: ['sku']);
+
+    expect(tableColumn($percent->toArray()['data'], 'name'))->toBe(['50% off'])
+        ->and(tableColumn($underscore->toArray()['data'], 'name'))->toBe(['50% off'])
+        ->and($wildcardLookalike->toArray()['data'])->toBeEmpty();
+});
+
 it('searches through a relationship column', function () {
     $table = productTable('/?filter[category-name]=Indoor');
     $table->column('name')->searchInput(key: 'category-name', columns: ['category.name']);

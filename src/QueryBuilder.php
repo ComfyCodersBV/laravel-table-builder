@@ -123,14 +123,31 @@ class QueryBuilder extends TableBuilder
             return;
         }
 
+        $escapedTerm = str_replace(
+            [
+                '!',
+                '%',
+                '_',
+            ],
+            [
+                '!!',
+                '!%',
+                '!_',
+            ],
+            $term,
+        );
+
         $pattern = match ($searchMethod) {
-            SearchInput::WILDCARD => "%{$term}%",
-            SearchInput::WILDCARD_LEFT => "%{$term}",
-            SearchInput::WILDCARD_RIGHT => "{$term}%",
+            SearchInput::WILDCARD => "%{$escapedTerm}%",
+            SearchInput::WILDCARD_LEFT => "%{$escapedTerm}",
+            SearchInput::WILDCARD_RIGHT => "{$escapedTerm}%",
             default => throw new InvalidArgumentException("Unknown search method [{$searchMethod}]."),
         };
 
-        $builder->orWhere($column, $this->likeOperator($builder), $pattern);
+        $builder->orWhereRaw(
+            sprintf("%s %s ? ESCAPE '!'", $builder->getGrammar()->wrap($column), $this->likeOperator($builder)),
+            [$pattern],
+        );
     }
 
     private function applyConstraint(array $columns, string $terms)

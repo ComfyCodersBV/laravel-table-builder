@@ -5,6 +5,7 @@ All notable changes to `laravel-table-builder` will be documented in this file.
 ## 1.11.2 - 2026-12-01
 * A `sort` query parameter only sorts on columns marked `sortable`. A request naming any other column is ignored and the default sort applies.
 * Search inputs and text filters work on a table built from a plain `DB::table()` query. They threw a `TypeError` before.
+* `%` and `_` in a search term or text filter value match literally. They acted as `LIKE` wildcards, so searching `%` matched every row.
 
 ## 1.11.1 - 2026-12-01
 * A select filter payload carries `optionList`, the options as an ordered list of `value` and `label`, next to `options`.
