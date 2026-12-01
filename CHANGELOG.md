@@ -2,6 +2,9 @@
 
 All notable changes to `laravel-table-builder` will be documented in this file.
 
+## 1.11.2 - 2026-12-01
+* A `sort` query parameter only sorts on columns marked `sortable`. A request naming any other column is ignored and the default sort applies.
+
 ## 1.11.1 - 2026-12-01
 * A select filter payload carries `optionList`, the options as an ordered list of `value` and `label`, next to `options`.
   A JSON object lists integer-like keys first, so filter options keyed by id (`pluck('name', 'id')`) pushed the "show all" option to the bottom of the select.

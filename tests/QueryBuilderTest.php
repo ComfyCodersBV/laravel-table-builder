@@ -51,6 +51,21 @@ it('sorts descending on a prefixed sort query parameter', function () {
     expect(tableColumn($table->toArray()['data'], 'price'))->toBe([30, 20, 10]);
 });
 
+it('ignores a sort query parameter on a column that is not sortable', function () {
+    $table = productTable('/?sort=price');
+    $table->column('price');
+
+    expect(tableColumn($table->toArray()['data'], 'price'))->toBe([30, 20, 10]);
+});
+
+it('falls back to the default sort when the sort query parameter names a column that is not sortable', function () {
+    $table = productTable('/?sort=name');
+    $table->column('name');
+    $table->column('price', sortable: true)->defaultSort('price');
+
+    expect(tableColumn($table->toArray()['data'], 'price'))->toBe([10, 20, 30]);
+});
+
 it('applies the default sort when nothing is sorted', function () {
     $table = productTable();
     $table->column('price', sortable: true)->defaultSortDesc('price');
