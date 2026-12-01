@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use TranquilTools\TableBuilder\Components\SearchInput;
 use TranquilTools\TableBuilder\Exceptions\PowerJoinsException;
 use TranquilTools\TableBuilder\QueryBuilder;
@@ -49,6 +50,28 @@ it('sorts descending on a prefixed sort query parameter', function () {
     $table->column('price', sortable: true);
 
     expect(tableColumn($table->toArray()['data'], 'price'))->toBe([30, 20, 10]);
+});
+
+it('ignores a sort query parameter on a column that is not sortable', function () {
+    $table = productTable('/?sort=price');
+    $table->column('price');
+    $table->column('name')->defaultSort('name');
+
+    $payload = $table->toArray();
+
+    expect(tableColumn($payload['data'], 'price'))->toBe([10, 30, 20])
+        ->and(tableColumn($payload['columns'], 'sorted'))->toBe([false, 'asc']);
+});
+
+it('falls back to the default sort when the sort query parameter names a column that is not sortable', function () {
+    $table = productTable('/?sort=name');
+    $table->column('name');
+    $table->column('price', sortable: true)->defaultSort('price');
+
+    $payload = $table->toArray();
+
+    expect(tableColumn($payload['data'], 'price'))->toBe([10, 20, 30])
+        ->and(tableColumn($payload['columns'], 'sorted'))->toBe([false, 'asc']);
 });
 
 it('applies the default sort when nothing is sorted', function () {
@@ -121,6 +144,34 @@ it('searches across multiple columns of one input', function () {
     $table->column('name')->withGlobalSearch(columns: ['name', 'sku']);
 
     expect(tableColumn($table->toArray()['data'], 'name'))->toBe(['Table']);
+});
+
+it('searches a plain database query builder', function () {
+    $request = Request::create('/?filter[global]=BBB');
+
+    app()->instance('request', $request);
+
+    $table = new QueryBuilder(DB::table('products'), $request);
+    $table->column('name')->withGlobalSearch(columns: ['name', 'sku']);
+
+    expect(tableColumn($table->toArray()['data'], 'name'))->toBe(['Table']);
+});
+
+it('matches percent signs and underscores in a search term literally', function () {
+    Product::create(['name' => '50% off', 'sku' => 'DDD_4', 'price' => 5, 'is_active' => true]);
+
+    $percent = productTable('/?filter[global]=%25');
+    $percent->column('name')->withGlobalSearch(columns: ['name']);
+
+    $underscore = productTable('/?filter[global]=D_4');
+    $underscore->column('name')->withGlobalSearch(columns: ['sku']);
+
+    $wildcardLookalike = productTable('/?filter[global]=A_A');
+    $wildcardLookalike->column('name')->withGlobalSearch(columns: ['sku']);
+
+    expect(tableColumn($percent->toArray()['data'], 'name'))->toBe(['50% off'])
+        ->and(tableColumn($underscore->toArray()['data'], 'name'))->toBe(['50% off'])
+        ->and($wildcardLookalike->toArray()['data'])->toBeEmpty();
 });
 
 it('searches through a relationship column', function () {

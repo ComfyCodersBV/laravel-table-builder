@@ -115,12 +115,29 @@ trait HasColumns
             ->all();
     }
 
+    private function appliedSort(): string
+    {
+        $sort = $this->query('sort', $this->defaultSort);
+
+        if (! is_string($sort) || $sort === $this->defaultSort) {
+            return $this->defaultSort;
+        }
+
+        $key = str_starts_with($sort, '-') ? substr($sort, 1) : $sort;
+
+        $isSortable = $this->columns->contains(
+            fn (Column $column) => $column->key === $key && $column->sortable !== false,
+        );
+
+        return $isSortable ? $sort : $this->defaultSort;
+    }
+
     public function columns(): Collection
     {
-        return $this->columns->map(function (Column $column) {
-            $cloned = $column->clone();
+        $sort = $this->appliedSort();
 
-            $sort = $this->query('sort', $this->defaultSort);
+        return $this->columns->map(function (Column $column) use ($sort) {
+            $cloned = $column->clone();
 
             $sorted = false;
 
