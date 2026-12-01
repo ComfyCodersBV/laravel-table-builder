@@ -332,7 +332,7 @@ class QueryBuilder extends TableBuilder
         $anySorted = false;
 
         $this->columns()->each(function (Column $column) use (&$anySorted) {
-            if ($column->sorted && $column->sortable !== false) {
+            if ($column->sorted) {
                 $this->applySorting($column);
                 $anySorted = true;
             }
