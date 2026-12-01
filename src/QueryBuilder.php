@@ -100,27 +100,37 @@ class QueryBuilder extends TableBuilder
             ->values();
     }
 
-    private function getTermAndWhereOperator(EloquentBuilder $builder, string $term, ?string $searchMethod = null): array
+    private function likeOperator(BaseQueryBuilder|EloquentBuilder $builder): string
     {
-        $like = 'LIKE';
-
         if ($builder->getConnection() instanceof MySqlConnection) {
-            $like = $this->ignoreCase ? 'LIKE' : 'LIKE BINARY';
+            return $this->ignoreCase ? 'LIKE' : 'LIKE BINARY';
         }
 
         if ($builder->getConnection() instanceof PostgresConnection) {
-            $like = $this->ignoreCase ? 'ILIKE' : 'LIKE';
+            return $this->ignoreCase ? 'ILIKE' : 'LIKE';
         }
 
+        return 'LIKE';
+    }
+
+    private function orWhereTerm(BaseQueryBuilder|EloquentBuilder $builder, string $column, string $term, ?string $searchMethod = null): void
+    {
         $searchMethod = $searchMethod ?: SearchInput::WILDCARD;
 
-        return match ($searchMethod) {
-            SearchInput::EXACT => [$term, '='],
-            SearchInput::WILDCARD => ["%{$term}%", $like],
-            SearchInput::WILDCARD_LEFT => ["%{$term}", $like],
-            SearchInput::WILDCARD_RIGHT => ["{$term}%", $like],
+        if ($searchMethod === SearchInput::EXACT) {
+            $builder->orWhere($column, '=', $term);
+
+            return;
+        }
+
+        $pattern = match ($searchMethod) {
+            SearchInput::WILDCARD => "%{$term}%",
+            SearchInput::WILDCARD_LEFT => "%{$term}",
+            SearchInput::WILDCARD_RIGHT => "{$term}%",
             default => throw new InvalidArgumentException("Unknown search method [{$searchMethod}]."),
         };
+
+        $builder->orWhere($column, $this->likeOperator($builder), $pattern);
     }
 
     private function applyConstraint(array $columns, string $terms)
@@ -131,22 +141,28 @@ class QueryBuilder extends TableBuilder
 
         // Start with a 'where' group, loop through all terms, and
         // add an 'orWhere' contraint for each column.
-        $this->builder->where(function (EloquentBuilder $builder) use ($columns, $terms) {
+        $this->builder->where(function (BaseQueryBuilder|EloquentBuilder $builder) use ($columns, $terms) {
             $terms->each(function (string $term) use ($builder, $columns) {
                 Collection::wrap($columns)->each(function (?string $searchMethod, string $column) use ($builder, $term) {
-                    [$term, $whereOperator] = $this->getTermAndWhereOperator($builder, $term, $searchMethod);
+                    if (! $builder instanceof EloquentBuilder) {
+                        $this->orWhereTerm($builder, $column, $term, $searchMethod);
+
+                        return;
+                    }
 
                     if (! Str::contains($column, '.')) {
                         // Not a relationship, but a column on the table.
-                        return $builder->orWhere($builder->qualifyColumn($column), $whereOperator, $term);
+                        $this->orWhereTerm($builder, $builder->qualifyColumn($column), $term, $searchMethod);
+
+                        return;
                     }
 
                     // Split the column into the relationship name and the key on the relationship.
                     $relation = Str::beforeLast($column, '.');
                     $key = Str::afterLast($column, '.');
 
-                    $builder->orWhereHas($relation, function (EloquentBuilder $relation) use ($key, $whereOperator, $term) {
-                        return $relation->where($relation->qualifyColumn($key), $whereOperator, $term);
+                    $builder->orWhereHas($relation, function (EloquentBuilder $relation) use ($key, $term, $searchMethod) {
+                        $relation->where(fn (EloquentBuilder $constraint) => $this->orWhereTerm($constraint, $relation->qualifyColumn($key), $term, $searchMethod));
                     });
                 });
             });

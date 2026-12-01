@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use TranquilTools\TableBuilder\Components\SearchInput;
 use TranquilTools\TableBuilder\Exceptions\PowerJoinsException;
 use TranquilTools\TableBuilder\QueryBuilder;
@@ -133,6 +134,17 @@ it('finds nothing for a partial term when the search method is exact', function 
 
 it('searches across multiple columns of one input', function () {
     $table = productTable('/?filter[global]=BBB');
+    $table->column('name')->withGlobalSearch(columns: ['name', 'sku']);
+
+    expect(tableColumn($table->toArray()['data'], 'name'))->toBe(['Table']);
+});
+
+it('searches a plain database query builder', function () {
+    $request = Request::create('/?filter[global]=BBB');
+
+    app()->instance('request', $request);
+
+    $table = new QueryBuilder(DB::table('products'), $request);
     $table->column('name')->withGlobalSearch(columns: ['name', 'sku']);
 
     expect(tableColumn($table->toArray()['data'], 'name'))->toBe(['Table']);
