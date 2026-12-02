@@ -24,6 +24,7 @@ class Filter implements Arrayable
         public ?string $endColumn = null,
         public ?string $timezone = null,
         public array $presets = [],
+        public ?bool $dateOnly = null,
     ) {}
 
     public function clone(): static
