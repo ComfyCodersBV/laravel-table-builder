@@ -76,6 +76,8 @@ that can be ignored safely.
 
 ## Payload additions per version
 
+- 1.13 (schema 1.10): row actions take `newTab`, sent as `newTab: true` on the resolved action. Only a `get` action
+  without `download` can open in a new tab; anything else throws an `InvalidArgumentException`.
 - 1.11 (schema 1.9): tables take `density('normal'|'compact')`, sent as `density`; `TableBuilder::defaultDensity()`
   sets it app-wide.
 - 1.10 (schema 1.8): columns take a `url` callable. The payload carries `columnLinks`, per row a map of column key to

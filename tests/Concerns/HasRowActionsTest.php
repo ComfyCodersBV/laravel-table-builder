@@ -133,6 +133,29 @@ it('refuses a download action with another method than get', function () {
     TableBuilder::for([])->rowAction('PDF', url: '/pdf', method: 'post', download: true);
 })->throws(InvalidArgumentException::class);
 
+it('marks an action that opens in a new tab and keeps the payload of other actions unchanged', function () {
+    $table = TableBuilder::for([['id' => 1]]);
+
+    $table
+        ->rowAction('Edit', url: '/edit')
+        ->rowAction('Preview', url: fn (array $row) => "/items/{$row['id']}/preview", newTab: true);
+
+    [$edit, $preview] = $table->toArray()['rowActions'][0];
+
+    expect($edit)->not->toHaveKey('newTab')
+        ->and($preview['newTab'])->toBeTrue()
+        ->and($preview['url'])->toBe('/items/1/preview')
+        ->and($preview['method'])->toBe('get');
+});
+
+it('refuses a new tab action with another method than get', function () {
+    TableBuilder::for([])->rowAction('Preview', url: '/preview', method: 'post', newTab: true);
+})->throws(InvalidArgumentException::class, 'can only open in a new tab with the get method');
+
+it('refuses an action that both downloads and opens in a new tab', function () {
+    TableBuilder::for([])->rowAction('PDF', url: '/pdf', download: true, newTab: true);
+})->throws(InvalidArgumentException::class, 'cannot both download and open in a new tab');
+
 it('resolves a confirm closure per row', function () {
     $table = TableBuilder::for([
         ['id' => 1, 'name' => 'Claude'],
