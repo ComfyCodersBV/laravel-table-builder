@@ -48,7 +48,7 @@ class RowAction
             throw new InvalidArgumentException("Row action [{$label}] can only open in a new tab with the get method.");
         }
 
-        if ($newTab && $download !== false) {
+        if ($newTab && $download !== false && $download !== '') {
             throw new InvalidArgumentException("Row action [{$label}] cannot both download and open in a new tab.");
         }
 

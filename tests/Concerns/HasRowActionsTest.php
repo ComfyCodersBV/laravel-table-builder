@@ -152,6 +152,13 @@ it('refuses a new tab action with another method than get', function () {
     TableBuilder::for([])->rowAction('Preview', url: '/preview', method: 'post', newTab: true);
 })->throws(InvalidArgumentException::class, 'can only open in a new tab with the get method');
 
+it('treats an empty download name on a new tab action as no download', function () {
+    $table = TableBuilder::for([['id' => 1]])->rowAction('Preview', url: '/preview', download: '', newTab: true);
+
+    expect($table->toArray()['rowActions'][0][0])->not->toHaveKey('download')
+        ->and($table->toArray()['rowActions'][0][0]['newTab'])->toBeTrue();
+});
+
 it('refuses an action that both downloads and opens in a new tab', function () {
     TableBuilder::for([])->rowAction('PDF', url: '/pdf', download: true, newTab: true);
 })->throws(InvalidArgumentException::class, 'cannot both download and open in a new tab');
