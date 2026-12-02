@@ -248,6 +248,12 @@ class QueryBuilder extends TableBuilder
     {
         $column = $this->qualifiedColumn($filter->column ?: $filter->key);
 
+        if ($this->isDateOnly($filter)) {
+            $this->applyDateOnlyBounds($filter, $column);
+
+            return;
+        }
+
         if ($filter->usesDateTimeBounds()) {
             $this->applyDateTimeBounds($filter, $column);
 
@@ -294,6 +300,69 @@ class QueryBuilder extends TableBuilder
         $comparesDates && $from->isStartOfDay()
             ? $this->builder->whereDate($column, '>=', $from->toDateString())
             : $this->builder->where($column, '>=', $this->storedMoment($from));
+    }
+
+    private function isDateOnly(Filter $filter): bool
+    {
+        if (! is_null($filter->dateOnly)) {
+            return $filter->dateOnly;
+        }
+
+        $builder = $this->builder instanceof SpatieQueryBuilder
+            ? $this->builder->getEloquentBuilder()
+            : $this->builder;
+
+        if (! $builder instanceof EloquentBuilder) {
+            return false;
+        }
+
+        $model = $builder->getModel();
+
+        $cast = $model->getCasts()[$this->unqualifiedColumn($filter->column ?: $filter->key, $model->getTable())] ?? null;
+
+        if (! is_string($cast)) {
+            return false;
+        }
+
+        return in_array(Str::before($cast, ':'), ['date', 'immutable_date'], true);
+    }
+
+    private function unqualifiedColumn(string $column, string $table): string
+    {
+        if (! Str::contains($column, '.')) {
+            return $column;
+        }
+
+        return Str::beforeLast($column, '.') === $table
+            ? Str::afterLast($column, '.')
+            : $column;
+    }
+
+    private function applyDateOnlyBounds(Filter $filter, string $column): void
+    {
+        ['from' => $from, 'until' => $until] = $filter->dateTimeBounds();
+
+        if (! is_null($until)) {
+            $this->builder->where($column, '<', $until->startOfDay()->toDateString());
+        }
+
+        if (is_null($from)) {
+            return;
+        }
+
+        $fromDate = $from->startOfDay()->toDateString();
+
+        if (is_null($filter->endColumn)) {
+            $this->builder->where($column, '>=', $fromDate);
+
+            return;
+        }
+
+        $endColumn = $this->qualifiedColumn($filter->endColumn);
+
+        $this->builder->where(fn ($query) => $query
+            ->where($endColumn, '>=', $fromDate)
+            ->orWhereNull($endColumn));
     }
 
     private function storedMoment(CarbonImmutable $moment): string

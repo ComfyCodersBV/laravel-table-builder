@@ -195,3 +195,110 @@ describe('presets', function () {
         scheduledTable()->dateRangeFilter('period', presets: ['someday']);
     })->throws(InvalidArgumentException::class);
 });
+
+describe('date only columns', function () {
+    beforeEach(function () {
+        $this->travelTo(CarbonImmutable::parse('2026-10-18 23:30:00'));
+
+        Product::create(['name' => 'Yesterday', 'sku' => 'Y', 'released_on' => '2026-10-17']);
+        Product::create(['name' => 'Today', 'sku' => 'T', 'released_on' => '2026-10-18']);
+        Product::create(['name' => 'Tomorrow', 'sku' => 'M', 'released_on' => '2026-10-19']);
+    });
+
+    it('counts today as upcoming on a date only column', function () {
+        $table = scheduledTable('/?filter[released]=upcoming')
+            ->dateRangeFilter('released', column: 'released_on', presets: ['upcoming'], dateOnly: true);
+
+        expect(scheduledNames($table))->toBe(['Today', 'Tomorrow']);
+    });
+
+    it('leaves today out of the past on a date only column', function () {
+        $table = scheduledTable('/?filter[released]=past')
+            ->dateRangeFilter('released', column: 'released_on', presets: ['past'], dateOnly: true);
+
+        expect(scheduledNames($table))->toBe(['Yesterday']);
+    });
+
+    it('treats a column with a date cast on the model as date only', function () {
+        $model = new class extends Product
+        {
+            protected function casts(): array
+            {
+                return [
+                    'released_on' => 'immutable_date:Y-m-d',
+                ];
+            }
+        };
+
+        $request = Request::create('/?filter[released]=upcoming');
+
+        app()->instance('request', $request);
+
+        $table = (new QueryBuilder($model->newQuery()->orderBy('id'), $request))
+            ->column('name')
+            ->dateRangeFilter('released', column: 'released_on', presets: ['upcoming']);
+
+        expect(scheduledNames($table))->toBe(['Today', 'Tomorrow']);
+    });
+
+    it('lets dateOnly false override a date cast on the model', function () {
+        $model = new class extends Product
+        {
+            protected function casts(): array
+            {
+                return [
+                    'released_on' => 'date',
+                ];
+            }
+        };
+
+        $request = Request::create('/?filter[released]=upcoming');
+
+        app()->instance('request', $request);
+
+        $table = (new QueryBuilder($model->newQuery()->orderBy('id'), $request))
+            ->column('name')
+            ->dateRangeFilter('released', column: 'products.released_on', presets: ['upcoming'], dateOnly: false);
+
+        expect(scheduledNames($table))->toBe(['Tomorrow']);
+    });
+
+    it('reads the date cast of a column qualified with the table of the model', function () {
+        $model = new class extends Product
+        {
+            protected function casts(): array
+            {
+                return [
+                    'released_on' => 'date',
+                ];
+            }
+        };
+
+        $request = Request::create('/?filter[released]=upcoming');
+
+        app()->instance('request', $request);
+
+        $table = (new QueryBuilder($model->newQuery()->orderBy('id'), $request))
+            ->column('name')
+            ->dateRangeFilter('released', column: 'products.released_on', presets: ['upcoming']);
+
+        expect(scheduledNames($table))->toBe(['Today', 'Tomorrow']);
+    });
+
+    it('keeps a row whose end date is today in the upcoming range of a date only column', function () {
+        Product::create(['name' => 'Ended yesterday', 'sku' => 'D', 'released_on' => '2026-10-10', 'ends_at' => '2026-10-17 20:00:00']);
+        Product::create(['name' => 'Ends this morning', 'sku' => 'E', 'released_on' => '2026-10-10', 'ends_at' => '2026-10-18 08:00:00']);
+
+        $table = scheduledTable('/?filter[released]=upcoming')
+            ->dateRangeFilter('released', column: 'released_on', endColumn: 'ends_at', presets: ['upcoming'], dateOnly: true);
+
+        expect(scheduledNames($table))->toBe(['Yesterday', 'Today', 'Tomorrow', 'Ends this morning']);
+    });
+
+    it('compares the dates of a range in the display timezone without converting them on a date only column', function () {
+        $table = scheduledTable('/?filter[released]=2026-10-18..2026-10-18')
+            ->dateRangeFilter('released', column: 'released_on', timezone: 'Europe/Amsterdam', dateOnly: true);
+
+        expect(scheduledNames($table))->toBe(['Today']);
+    });
+});

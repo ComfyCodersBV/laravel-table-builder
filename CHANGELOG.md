@@ -2,6 +2,13 @@
 
 All notable changes to `laravel-table-builder` will be documented in this file.
 
+## 1.12.0 - 2026-12-02
+* `dateFilter()` and `dateRangeFilter()` take `dateOnly`. A date only column is compared by day in the display timezone, never as a moment.
+  The `upcoming` preset then counts today's rows and `past` leaves them out, the same on MySQL, PostgreSQL and SQLite.
+  Before, a moment was compared with the date column, so today counted as upcoming on PostgreSQL only.
+* Without `dateOnly`, a column with a `date` or `immutable_date` cast on the Eloquent model is treated as date only, also when the column is qualified with the model's table. Other columns keep comparing moments.
+  `dateOnly` covers both the column and the `endColumn`, and cuts the bounds of a custom preset to the start of their day.
+
 ## 1.11.2 - 2026-12-01
 * A `sort` query parameter only sorts on columns marked `sortable`. A request naming any other column is ignored and the default sort applies.
   The payload marks the default sort column as `sorted` then, so the renderer shows the sort that is applied.

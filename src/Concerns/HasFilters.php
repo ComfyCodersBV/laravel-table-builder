@@ -87,6 +87,7 @@ trait HasFilters
         ?string $defaultValue = null,
         ?string $column = null,
         ?string $timezone = null,
+        ?bool $dateOnly = null,
     ): self {
         return $this->pushFilter(new Filter(
             key: $key,
@@ -98,6 +99,7 @@ trait HasFilters
             type: 'date',
             column: $column,
             timezone: $timezone ?? $this->defaultDisplayTimezone(),
+            dateOnly: $dateOnly,
         ));
     }
 
@@ -114,6 +116,7 @@ trait HasFilters
         ?string $timezone = null,
         array $presets = [],
         ?string $defaultPreset = null,
+        ?bool $dateOnly = null,
     ): self {
         $presets = DateRangePreset::normalize($presets);
 
@@ -133,6 +136,7 @@ trait HasFilters
             endColumn: $endColumn,
             timezone: $timezone ?? $this->defaultDisplayTimezone(),
             presets: $presets,
+            dateOnly: $dateOnly,
         ));
     }
 
