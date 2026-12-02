@@ -32,6 +32,7 @@ class RowAction
         public bool|string $download = false,
         public string|Closure|null $icon = null,
         public ?bool $iconOnly = null,
+        public bool $newTab = false,
     ) {
         $this->method = strtolower($method);
 
@@ -43,13 +44,21 @@ class RowAction
             throw new InvalidArgumentException("Row action [{$label}] can only download with the get method.");
         }
 
+        if ($newTab && $this->method !== 'get') {
+            throw new InvalidArgumentException("Row action [{$label}] can only open in a new tab with the get method.");
+        }
+
+        if ($newTab && $download !== false && $download !== '') {
+            throw new InvalidArgumentException("Row action [{$label}] cannot both download and open in a new tab.");
+        }
+
         if (is_null($url) && is_null($route)) {
             throw new InvalidArgumentException("Row action [{$label}] needs a url or a route.");
         }
     }
 
     /**
-     * @return array{key: string, label: string, url: string, method: string, confirm: string|null, variant: string, disabled: bool, disabledReason: string|null, download?: bool|string, icon?: string, iconOnly?: true}|null
+     * @return array{key: string, label: string, url: string, method: string, confirm: string|null, variant: string, disabled: bool, disabledReason: string|null, download?: bool|string, newTab?: true, icon?: string, iconOnly?: true}|null
      */
     public function resolve(mixed $item, bool $iconOnlyByDefault = false, ?string $defaultIcon = null): ?array
     {
@@ -86,6 +95,10 @@ class RowAction
 
         if (! is_null($icon) && ($this->iconOnly ?? $iconOnlyByDefault)) {
             $resolved['iconOnly'] = true;
+        }
+
+        if ($this->newTab) {
+            $resolved['newTab'] = true;
         }
 
         if ($this->download === false || $this->download === '') {

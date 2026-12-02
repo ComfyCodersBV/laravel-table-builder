@@ -43,6 +43,7 @@ trait HasRowActions
         bool|string $download = false,
         string|Closure|null $icon = null,
         ?bool $iconOnly = null,
+        bool $newTab = false,
     ): self {
         $key = $key ?: Str::slug($label);
 
@@ -59,6 +60,7 @@ trait HasRowActions
             download: $download,
             icon: $icon,
             iconOnly: $iconOnly,
+            newTab: $newTab,
         );
 
         return $this;

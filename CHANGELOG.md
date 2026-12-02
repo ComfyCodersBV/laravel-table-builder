@@ -2,6 +2,11 @@
 
 All notable changes to `laravel-table-builder` will be documented in this file.
 
+## 1.13.0 - 2026-12-02
+* `rowAction()` takes `newTab`. The resolved action then carries `newTab: true`, so the renderer opens its url in a new tab as a plain link.
+  Only a `get` action without `download` can open in a new tab. Any other combination throws an `InvalidArgumentException`.
+* `SCHEMA_VERSION` is now `1.10`.
+
 ## 1.12.0 - 2026-12-02
 * `dateFilter()` and `dateRangeFilter()` take `dateOnly`. A date only column is compared by day in the display timezone, never as a moment.
   The `upcoming` preset then counts today's rows and `past` leaves them out, the same on MySQL, PostgreSQL and SQLite.
