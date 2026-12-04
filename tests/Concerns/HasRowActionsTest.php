@@ -163,6 +163,43 @@ it('refuses an action that both downloads and opens in a new tab', function () {
     TableBuilder::for([])->rowAction('PDF', url: '/pdf', download: true, newTab: true);
 })->throws(InvalidArgumentException::class, 'cannot both download and open in a new tab');
 
+it('sends only the visit options that are set and leaves them out of other actions', function () {
+    $table = TableBuilder::for([['id' => 1]]);
+
+    $table
+        ->rowAction('Edit', url: '/edit')
+        ->rowAction('Call', url: fn (array $row) => "/contacts?call={$row['id']}", replace: true, preserveState: true, preserveScroll: true)
+        ->rowAction('Refresh', url: '/refresh', method: 'post', preserveScroll: false, only: ['contacts', 'flash']);
+
+    [$edit, $call, $refresh] = $table->toArray()['rowActions'][0];
+
+    expect($edit)->not->toHaveKey('visit')
+        ->and($call['visit'])->toBe([
+            'replace' => true,
+            'preserveState' => true,
+            'preserveScroll' => true,
+        ])
+        ->and($call['url'])->toBe('/contacts?call=1')
+        ->and($refresh['visit'])->toBe([
+            'preserveScroll' => false,
+            'only' => ['contacts', 'flash'],
+        ]);
+});
+
+it('leaves an empty only list out of the visit options', function () {
+    $table = TableBuilder::for([['id' => 1]])->rowAction('Edit', url: '/edit', only: []);
+
+    expect($table->toArray()['rowActions'][0][0])->not->toHaveKey('visit');
+});
+
+it('refuses visit options on an action that opens in a new tab', function () {
+    TableBuilder::for([])->rowAction('Preview', url: '/preview', newTab: true, replace: true);
+})->throws(InvalidArgumentException::class, 'cannot take visit options when it downloads or opens in a new tab');
+
+it('refuses visit options on a download action', function () {
+    TableBuilder::for([])->rowAction('PDF', url: '/pdf', download: 'invoice.pdf', preserveScroll: true);
+})->throws(InvalidArgumentException::class, 'cannot take visit options when it downloads or opens in a new tab');
+
 it('resolves a confirm closure per row', function () {
     $table = TableBuilder::for([
         ['id' => 1, 'name' => 'Claude'],

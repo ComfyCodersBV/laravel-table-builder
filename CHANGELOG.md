@@ -2,6 +2,12 @@
 
 All notable changes to `laravel-table-builder` will be documented in this file.
 
+## 1.14.0 - 2026-12-04
+* `rowAction()` takes the Inertia visit options `replace`, `preserveState`, `preserveScroll` and `only`. The resolved action then carries them under `visit`, only the ones that are set.
+  An action without visit options has no `visit` key, so its payload is unchanged. An empty `only` list counts as not set.
+  An action that downloads or opens in a new tab makes no Inertia visit, so visit options on it throw an `InvalidArgumentException`.
+* `SCHEMA_VERSION` is now `1.11`.
+
 ## 1.13.0 - 2026-12-02
 * `rowAction()` takes `newTab`. The resolved action then carries `newTab: true`, so the renderer opens its url in a new tab as a plain link.
   Only a `get` action without `download` can open in a new tab. Any other combination throws an `InvalidArgumentException`.
