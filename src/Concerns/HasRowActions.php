@@ -30,6 +30,9 @@ trait HasRowActions
      */
     protected static array $defaultRowActionIcons = [];
 
+    /**
+     * @param  list<string>|null  $only
+     */
     public function rowAction(
         string $label,
         string|Closure|null $url = null,
@@ -44,6 +47,10 @@ trait HasRowActions
         string|Closure|null $icon = null,
         ?bool $iconOnly = null,
         bool $newTab = false,
+        ?bool $replace = null,
+        ?bool $preserveState = null,
+        ?bool $preserveScroll = null,
+        ?array $only = null,
     ): self {
         $key = $key ?: Str::slug($label);
 
@@ -61,6 +68,10 @@ trait HasRowActions
             icon: $icon,
             iconOnly: $iconOnly,
             newTab: $newTab,
+            replace: $replace,
+            preserveState: $preserveState,
+            preserveScroll: $preserveScroll,
+            only: $only,
         );
 
         return $this;

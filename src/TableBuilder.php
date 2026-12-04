@@ -55,7 +55,7 @@ class TableBuilder implements Arrayable, JsonSerializable
     use HasSearchInputs;
     use HasTotals;
 
-    public const SCHEMA_VERSION = '1.10';
+    public const SCHEMA_VERSION = '1.11';
 
     const DEFAULT_NAME = 'default';
 

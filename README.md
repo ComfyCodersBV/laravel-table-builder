@@ -76,6 +76,9 @@ that can be ignored safely.
 
 ## Payload additions per version
 
+- 1.14 (schema 1.11): row actions take the Inertia visit options `replace`, `preserveState`, `preserveScroll` and
+  `only`, sent under `visit` on the resolved action with only the options that are set. Not on an action that
+  downloads or opens in a new tab.
 - 1.13 (schema 1.10): row actions take `newTab`, sent as `newTab: true` on the resolved action. Only a `get` action
   without `download` can open in a new tab; anything else throws an `InvalidArgumentException`.
 - 1.11 (schema 1.9): tables take `density('normal'|'compact')`, sent as `density`; `TableBuilder::defaultDensity()`

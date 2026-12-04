@@ -19,6 +19,9 @@ class RowAction
 
     public string $method;
 
+    /**
+     * @param  list<string>|null  $only
+     */
     public function __construct(
         public string $key,
         public string $label,
@@ -33,6 +36,10 @@ class RowAction
         public string|Closure|null $icon = null,
         public ?bool $iconOnly = null,
         public bool $newTab = false,
+        public ?bool $replace = null,
+        public ?bool $preserveState = null,
+        public ?bool $preserveScroll = null,
+        public ?array $only = null,
     ) {
         $this->method = strtolower($method);
 
@@ -52,13 +59,17 @@ class RowAction
             throw new InvalidArgumentException("Row action [{$label}] cannot both download and open in a new tab.");
         }
 
+        if ($this->visitOptions() !== [] && ($newTab || ($download !== false && $download !== ''))) {
+            throw new InvalidArgumentException("Row action [{$label}] cannot take visit options when it downloads or opens in a new tab.");
+        }
+
         if (is_null($url) && is_null($route)) {
             throw new InvalidArgumentException("Row action [{$label}] needs a url or a route.");
         }
     }
 
     /**
-     * @return array{key: string, label: string, url: string, method: string, confirm: string|null, variant: string, disabled: bool, disabledReason: string|null, download?: bool|string, newTab?: true, icon?: string, iconOnly?: true}|null
+     * @return array{key: string, label: string, url: string, method: string, confirm: string|null, variant: string, disabled: bool, disabledReason: string|null, download?: bool|string, newTab?: true, visit?: array{replace?: bool, preserveState?: bool, preserveScroll?: bool, only?: list<string>}, icon?: string, iconOnly?: true}|null
      */
     public function resolve(mixed $item, bool $iconOnlyByDefault = false, ?string $defaultIcon = null): ?array
     {
@@ -101,6 +112,12 @@ class RowAction
             $resolved['newTab'] = true;
         }
 
+        $visit = $this->visitOptions();
+
+        if ($visit !== []) {
+            $resolved['visit'] = $visit;
+        }
+
         if ($this->download === false || $this->download === '') {
             return $resolved;
         }
@@ -109,6 +126,24 @@ class RowAction
             ...$resolved,
             'download' => $this->download,
         ];
+    }
+
+    /**
+     * @return array{replace?: bool, preserveState?: bool, preserveScroll?: bool, only?: list<string>}
+     */
+    private function visitOptions(): array
+    {
+        $visit = array_filter([
+            'replace' => $this->replace,
+            'preserveState' => $this->preserveState,
+            'preserveScroll' => $this->preserveScroll,
+        ], fn (?bool $option): bool => ! is_null($option));
+
+        if (! is_null($this->only) && $this->only !== []) {
+            $visit['only'] = $this->only;
+        }
+
+        return $visit;
     }
 
     private function iconFor(mixed $item): ?string
