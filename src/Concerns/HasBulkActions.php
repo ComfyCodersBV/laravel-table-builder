@@ -47,6 +47,7 @@ trait HasBulkActions
         bool|string $requirePassword = false,
         array $choices = [],
         string $choicesLabel = '',
+        bool $button = false,
     ): self {
         $key = count($this->bulkActions);
 
@@ -65,6 +66,7 @@ trait HasBulkActions
             tableParameters: $this->configurator->signedParameters(),
             choices: $choices,
             choicesLabel: $choicesLabel,
+            button: $button,
         );
 
         return $this;

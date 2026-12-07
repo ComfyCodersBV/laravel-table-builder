@@ -2,6 +2,10 @@
 
 All notable changes to `laravel-table-builder` will be documented in this file.
 
+## 1.15.0 - 2026-12-07
+* `bulkAction()` takes `button`. The bulk action payload carries `button` (`false` by default), so the renderer can show the action as a button on the bulk actions bar instead of only in its menu.
+* `SCHEMA_VERSION` is now `1.12`.
+
 ## 1.14.0 - 2026-12-04
 * `rowAction()` takes the Inertia visit options `replace`, `preserveState`, `preserveScroll` and `only`. The resolved action then carries them under `visit`, only the ones that are set.
   An action without visit options has no `visit` key, so its payload is unchanged. An empty `only` list counts as not set.
