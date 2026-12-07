@@ -34,6 +34,7 @@ use TranquilTools\TableBuilder\Concerns\HasResource;
 use TranquilTools\TableBuilder\Concerns\HasRowActions;
 use TranquilTools\TableBuilder\Concerns\HasRowClass;
 use TranquilTools\TableBuilder\Concerns\HasSearchInputs;
+use TranquilTools\TableBuilder\Concerns\HasSelectionPresets;
 use TranquilTools\TableBuilder\Concerns\HasTotals;
 use TranquilTools\TableBuilder\Exceptions\PaginationException;
 
@@ -53,6 +54,7 @@ class TableBuilder implements Arrayable, JsonSerializable
     use HasRowActions;
     use HasRowClass;
     use HasSearchInputs;
+    use HasSelectionPresets;
     use HasTotals;
 
     public const SCHEMA_VERSION = '1.12';
@@ -360,7 +362,7 @@ class TableBuilder implements Arrayable, JsonSerializable
             $itemArray['__key'] = $rowKey;
         }
 
-        return $this->applyRowClass($itemArray, $item);
+        return $this->applySelectionPresets($this->applyRowClass($itemArray, $item), $item);
     }
 
     public function jsonSerialize(): array
@@ -425,6 +427,7 @@ class TableBuilder implements Arrayable, JsonSerializable
             'defaultSort' => $this->defaultSort,
             'bulkActions' => $this->bulkActions,
             'bulkActionsAlwaysVisible' => $this->bulkActionsAlwaysVisible,
+            'selectionPresets' => $this->selectionPresetsPayload(),
             'rowLinks' => $this->rowLinks->toArray(),
             'rowLinkType' => $this->rowLinkType,
             'rowLinkTarget' => $this->rowLinkTarget,

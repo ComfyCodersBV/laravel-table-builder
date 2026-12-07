@@ -77,7 +77,8 @@ that can be ignored safely.
 ## Payload additions per version
 
 - 1.15 (schema 1.12): bulk actions take `button`, sent as `button` on every bulk action, so the renderer shows the
-  action as a button on the bulk actions bar.
+  action as a button on the bulk actions bar. Tables take `selectionPreset(label, matches)`, sent as
+  `selectionPresets` (`key` and `label`); each row that matches carries the preset keys in `__selectionPresets`.
 - 1.14 (schema 1.11): row actions take the Inertia visit options `replace`, `preserveState`, `preserveScroll` and
   `only`, sent under `visit` on the resolved action with only the options that are set. Not on an action that
   downloads or opens in a new tab.
