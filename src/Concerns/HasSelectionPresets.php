@@ -10,15 +10,16 @@ use LogicException;
 trait HasSelectionPresets
 {
     /**
-     * @var list<array{key: string, label: string, matches: Closure}>
+     * @var list<array{key: string, label: string, icon: string|null, matches: Closure}>
      */
     protected array $selectionPresets = [];
 
-    public function selectionPreset(string $label, callable $matches): self
+    public function selectionPreset(string $label, callable $matches, ?string $icon = null): self
     {
         $this->selectionPresets[] = [
             'key' => (string) count($this->selectionPresets),
             'label' => $label,
+            'icon' => $icon,
             'matches' => Closure::fromCallable($matches),
         ];
 
@@ -26,7 +27,7 @@ trait HasSelectionPresets
     }
 
     /**
-     * @return list<array{key: string, label: string}>
+     * @return list<array{key: string, label: string, icon: string|null}>
      */
     protected function selectionPresetsPayload(): array
     {
@@ -34,6 +35,7 @@ trait HasSelectionPresets
             fn (array $preset): array => [
                 'key' => $preset['key'],
                 'label' => $preset['label'],
+                'icon' => $preset['icon'],
             ],
             $this->selectionPresets,
         );

@@ -8,17 +8,19 @@ use TranquilTools\TableBuilder\Tests\Fixtures\Product;
 it('sends the selection presets without their callbacks', function () {
     $payload = TableBuilder::for([])
         ->selectionPreset('Select inactive', fn (array $row): bool => true)
-        ->selectionPreset('Select expensive', fn (array $row): bool => true)
+        ->selectionPreset('Select expensive', fn (array $row): bool => true, icon: 'list-checks')
         ->toArray();
 
     expect($payload['selectionPresets'])->toBe([
         [
             'key' => '0',
             'label' => 'Select inactive',
+            'icon' => null,
         ],
         [
             'key' => '1',
             'label' => 'Select expensive',
+            'icon' => 'list-checks',
         ],
     ]);
 });

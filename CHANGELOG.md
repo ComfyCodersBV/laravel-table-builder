@@ -4,6 +4,7 @@ All notable changes to `laravel-table-builder` will be documented in this file.
 
 ## 1.16.0 - 2026-12-07
 * `bulkAction()` takes `icon`, a name the renderer resolves the same way as a row action icon, such as `archive`. The bulk action payload carries `icon` (`null` by default).
+* `selectionPreset()` takes `icon`. Every entry of `selectionPresets` carries `icon` (`null` by default).
 * `SCHEMA_VERSION` is now `1.13`.
 
 ## 1.15.0 - 2026-12-07
