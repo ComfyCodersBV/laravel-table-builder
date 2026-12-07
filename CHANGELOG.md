@@ -2,6 +2,10 @@
 
 All notable changes to `laravel-table-builder` will be documented in this file.
 
+## 1.16.0 - 2026-12-07
+* `bulkAction()` takes `icon`, a name the renderer resolves the same way as a row action icon, such as `archive`. The bulk action payload carries `icon` (`null` by default).
+* `SCHEMA_VERSION` is now `1.13`.
+
 ## 1.15.0 - 2026-12-07
 * `bulkAction()` takes `button`. The bulk action payload carries `button` (`false` by default), so the renderer can show the action as a button on the bulk actions bar instead of only in its menu.
 * A table takes `selectionPreset(label, matches)`, such as "Select all unread". The payload carries `selectionPresets`, a list of `key` and `label`, and every row the `matches` callable returns `true` for carries `__selectionPresets`, the keys of the presets it matches.

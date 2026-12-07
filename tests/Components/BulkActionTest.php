@@ -54,3 +54,9 @@ it('sends a bulk action as a menu item unless it asks for a button', function ()
         ->and(bulkAction(['button' => true])->toArray()['button'])->toBeTrue()
         ->and(bulkAction(['button' => true])->jsonSerialize()['button'])->toBeTrue();
 });
+
+it('sends the icon of a bulk action, or null without one', function () {
+    expect(bulkAction()->toArray()['icon'])->toBeNull()
+        ->and(bulkAction(['icon' => 'archive'])->toArray()['icon'])->toBe('archive')
+        ->and(bulkAction(['icon' => 'archive'])->jsonSerialize()['icon'])->toBe('archive');
+});

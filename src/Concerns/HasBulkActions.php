@@ -48,6 +48,7 @@ trait HasBulkActions
         array $choices = [],
         string $choicesLabel = '',
         bool $button = false,
+        ?string $icon = null,
     ): self {
         $key = count($this->bulkActions);
 
@@ -67,6 +68,7 @@ trait HasBulkActions
             choices: $choices,
             choicesLabel: $choicesLabel,
             button: $button,
+            icon: $icon,
         );
 
         return $this;

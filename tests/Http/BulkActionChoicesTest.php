@@ -97,6 +97,7 @@ it('sends a bulk action without choices without choice keys and without its call
         'cancelButton',
         'tableParameters',
         'button',
+        'icon',
     ]);
 });
 
