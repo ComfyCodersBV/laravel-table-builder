@@ -76,6 +76,10 @@ that can be ignored safely.
 
 ## Payload additions per version
 
+- 1.16 (schema 1.13): bulk actions take `icon`, sent as `icon` on every bulk action (`null` without one), resolved
+  by the renderer like a row action icon. `selectionPreset()` takes `icon` too, sent as `icon` on every entry of
+  `selectionPresets`. Tables take `selectionNoun(singular, plural)`, sent as `selectionNoun` (`singular` and `plural`,
+  `null` without one), the noun the renderer counts the selection with.
 - 1.15 (schema 1.12): bulk actions take `button`, sent as `button` on every bulk action, so the renderer shows the
   action as a button on the bulk actions bar. Tables take `selectionPreset(label, matches)`, sent as
   `selectionPresets` (`key` and `label`); each row that matches carries the preset keys in `__selectionPresets`.

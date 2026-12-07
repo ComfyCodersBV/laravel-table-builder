@@ -15,6 +15,11 @@ trait HasBulkActions
 
     protected bool $bulkActionsAlwaysVisible = false;
 
+    /**
+     * @var array{singular: string, plural: string}|null
+     */
+    protected ?array $selectionNoun = null;
+
     public function getBulkActions(): array
     {
         return $this->bulkActions;
@@ -28,6 +33,16 @@ trait HasBulkActions
     public function bulkActionsAlwaysVisible(bool $enabled = true): self
     {
         $this->bulkActionsAlwaysVisible = $enabled;
+
+        return $this;
+    }
+
+    public function selectionNoun(string $singular, string $plural): self
+    {
+        $this->selectionNoun = [
+            'singular' => $singular,
+            'plural' => $plural,
+        ];
 
         return $this;
     }
@@ -48,6 +63,7 @@ trait HasBulkActions
         array $choices = [],
         string $choicesLabel = '',
         bool $button = false,
+        ?string $icon = null,
     ): self {
         $key = count($this->bulkActions);
 
@@ -67,6 +83,7 @@ trait HasBulkActions
             choices: $choices,
             choicesLabel: $choicesLabel,
             button: $button,
+            icon: $icon,
         );
 
         return $this;

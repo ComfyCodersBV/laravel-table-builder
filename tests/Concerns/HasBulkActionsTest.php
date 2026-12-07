@@ -100,7 +100,7 @@ class ButtonBulkActionsTable extends AbstractTable
     public function configure(TableBuilder $table): void
     {
         $table->column('name')
-            ->bulkAction('Archive', button: true)
+            ->bulkAction('Archive', button: true, icon: 'archive')
             ->bulkAction('Export');
     }
 }
@@ -110,4 +110,19 @@ it('passes the button flag of a bulk action to the payload', function () {
 
     expect($payload['bulkActions'][0]['button'])->toBeTrue()
         ->and($payload['bulkActions'][1]['button'])->toBeFalse();
+});
+
+it('passes the icon of a bulk action to the payload', function () {
+    $payload = json_decode(json_encode((new ButtonBulkActionsTable)->make()->toArray()), true);
+
+    expect($payload['bulkActions'][0]['icon'])->toBe('archive')
+        ->and($payload['bulkActions'][1]['icon'])->toBeNull();
+});
+
+it('sends the noun of the selected rows, or null without one', function () {
+    expect(TableBuilder::for([])->toArray()['selectionNoun'])->toBeNull()
+        ->and(TableBuilder::for([])->selectionNoun('message', 'messages')->toArray()['selectionNoun'])->toBe([
+            'singular' => 'message',
+            'plural' => 'messages',
+        ]);
 });

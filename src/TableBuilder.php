@@ -57,7 +57,7 @@ class TableBuilder implements Arrayable, JsonSerializable
     use HasSelectionPresets;
     use HasTotals;
 
-    public const SCHEMA_VERSION = '1.12';
+    public const SCHEMA_VERSION = '1.13';
 
     const DEFAULT_NAME = 'default';
 
@@ -427,6 +427,7 @@ class TableBuilder implements Arrayable, JsonSerializable
             'defaultSort' => $this->defaultSort,
             'bulkActions' => $this->bulkActions,
             'bulkActionsAlwaysVisible' => $this->bulkActionsAlwaysVisible,
+            'selectionNoun' => $this->selectionNoun,
             'selectionPresets' => $this->selectionPresetsPayload(),
             'rowLinks' => $this->rowLinks->toArray(),
             'rowLinkType' => $this->rowLinkType,
