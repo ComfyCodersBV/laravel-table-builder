@@ -12,6 +12,7 @@ return [
     'bulk_actions' => [
         'title' => 'Bulk acties',
         'selected_simple' => ':count :type geselecteerd',
+        'selected_count' => ':count geselecteerd',
         'clear_selection' => 'Selectie wissen',
         'select_this_page' => 'Deze pagina selecteren (:count)',
         'select_all_results' => 'Alle :total resultaten selecteren',

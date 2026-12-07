@@ -12,6 +12,7 @@ return [
     'bulk_actions' => [
         'title' => 'Bulk actions',
         'selected_simple' => ':count :type selected',
+        'selected_count' => ':count selected',
         'clear_selection' => 'Clear selection',
         'select_this_page' => 'Select this page (:count)',
         'select_all_results' => 'Select all :total results',
