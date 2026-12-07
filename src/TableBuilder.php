@@ -427,6 +427,7 @@ class TableBuilder implements Arrayable, JsonSerializable
             'defaultSort' => $this->defaultSort,
             'bulkActions' => $this->bulkActions,
             'bulkActionsAlwaysVisible' => $this->bulkActionsAlwaysVisible,
+            'selectionNoun' => $this->selectionNoun,
             'selectionPresets' => $this->selectionPresetsPayload(),
             'rowLinks' => $this->rowLinks->toArray(),
             'rowLinkType' => $this->rowLinkType,

@@ -5,6 +5,7 @@ All notable changes to `laravel-table-builder` will be documented in this file.
 ## 1.16.0 - 2026-12-07
 * `bulkAction()` takes `icon`, a name the renderer resolves the same way as a row action icon, such as `archive`. The bulk action payload carries `icon` (`null` by default).
 * `selectionPreset()` takes `icon`. Every entry of `selectionPresets` carries `icon` (`null` by default).
+* A table takes `selectionNoun(singular, plural)`, such as `selectionNoun('message', 'messages')`. The payload carries `selectionNoun`, `singular` and `plural`, or `null` without one, so the renderer counts "1 message selected" with `selected_simple`.
 * New translation `bulk_actions.selected_count` (`:count selected`, nl `:count geselecteerd`), a shorter count for the bulk actions bar without the word for row. `selected_simple` stays.
 * `SCHEMA_VERSION` is now `1.13`.
 

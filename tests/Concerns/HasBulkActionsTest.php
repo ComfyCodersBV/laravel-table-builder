@@ -118,3 +118,11 @@ it('passes the icon of a bulk action to the payload', function () {
     expect($payload['bulkActions'][0]['icon'])->toBe('archive')
         ->and($payload['bulkActions'][1]['icon'])->toBeNull();
 });
+
+it('sends the noun of the selected rows, or null without one', function () {
+    expect(TableBuilder::for([])->toArray()['selectionNoun'])->toBeNull()
+        ->and(TableBuilder::for([])->selectionNoun('message', 'messages')->toArray()['selectionNoun'])->toBe([
+            'singular' => 'message',
+            'plural' => 'messages',
+        ]);
+});
