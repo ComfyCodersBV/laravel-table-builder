@@ -48,3 +48,9 @@ it('carries the current request query into the url', function () {
     expect($url)->toContain('page=3')
         ->and(substr_count($url, 'signature='))->toBe(1);
 });
+
+it('sends a bulk action as a menu item unless it asks for a button', function () {
+    expect(bulkAction()->toArray()['button'])->toBeFalse()
+        ->and(bulkAction(['button' => true])->toArray()['button'])->toBeTrue()
+        ->and(bulkAction(['button' => true])->jsonSerialize()['button'])->toBeTrue();
+});

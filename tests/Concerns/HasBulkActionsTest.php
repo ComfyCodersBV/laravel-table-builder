@@ -89,3 +89,25 @@ it('keeps the bulk actions bar visible without a selection when asked', function
     expect($table->toArray()['bulkActionsAlwaysVisible'])->toBeTrue()
         ->and($table->bulkActionsAlwaysVisible(false)->toArray()['bulkActionsAlwaysVisible'])->toBeFalse();
 });
+
+class ButtonBulkActionsTable extends AbstractTable
+{
+    public function for()
+    {
+        return Product::query();
+    }
+
+    public function configure(TableBuilder $table): void
+    {
+        $table->column('name')
+            ->bulkAction('Archive', button: true)
+            ->bulkAction('Export');
+    }
+}
+
+it('passes the button flag of a bulk action to the payload', function () {
+    $payload = json_decode(json_encode((new ButtonBulkActionsTable)->make()->toArray()), true);
+
+    expect($payload['bulkActions'][0]['button'])->toBeTrue()
+        ->and($payload['bulkActions'][1]['button'])->toBeFalse();
+});

@@ -33,6 +33,7 @@ class BulkAction implements JsonSerializable
         public array $tableParameters = [],
         public array $choices = [],
         public string $choicesLabel = '',
+        public bool $button = false,
     ) {
         if ($requirePassword === true) {
             $this->requirePassword = 'password';
@@ -90,6 +91,7 @@ class BulkAction implements JsonSerializable
             'confirmButton' => $this->confirmButton,
             'cancelButton' => $this->cancelButton,
             'requirePassword' => $this->requirePassword,
+            'button' => $this->button,
         ];
 
         return [
