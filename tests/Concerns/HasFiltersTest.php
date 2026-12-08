@@ -74,3 +74,20 @@ it('exposes a callback filter as a select in the payload', function () {
     expect($table->filters()->first()->toArray()['type'])->toBe('select')
         ->and($table->filters()->first()->callback)->toBeCallable();
 });
+
+it('refuses an option with a comma on a multiple filter', function (string $method) {
+    $table = TableBuilder::for([]);
+
+    $arguments = $method === 'callbackFilter'
+        ? ['status', ['open,closed' => 'Open or closed'], fn ($builder, $value) => $builder]
+        : ['status', ['open,closed' => 'Open or closed']];
+
+    $table->{$method}(...$arguments, multiple: true);
+})->with(['selectFilter', 'callbackFilter'])->throws(InvalidArgumentException::class);
+
+it('allows an option with a comma on a single value filter', function () {
+    $table = TableBuilder::for([]);
+    $table->selectFilter('status', ['open,closed' => 'Open or closed']);
+
+    expect($table->filters())->toHaveCount(1);
+});

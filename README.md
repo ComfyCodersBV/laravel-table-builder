@@ -68,6 +68,21 @@ TableBuilder::defaultDensity('compact');
 $table->density('normal');
 ```
 
+## Choosing several values in a select filter
+
+`selectFilter()` and `callbackFilter()` take `multiple: true`, so the renderer offers several values at once. The value
+stays one comma separated string in the query, such as `filter[status]=open,in_progress`, and a default value can be
+comma separated too. A select filter applies a `whereIn` on the values that are among its options and ignores the rest.
+Without any known value left it applies nothing. A callback filter receives the raw string and, as a third argument, the
+known values as a list. Unlike a single value callback filter, it is not called when no value matches a known option.
+Values are matched case sensitively against the option keys. An option key with a comma can never be chosen, so a
+`multiple` filter with one throws an `InvalidArgumentException`.
+
+```php
+$table->selectFilter('status', TicketStatus::options(), defaultValue: 'open,in_progress', multiple: true);
+$table->callbackFilter('status', TicketStatus::options(), fn ($query, string $value, array $values) => $query->whereIn('status', $values), multiple: true);
+```
+
 ## The schema contract
 
 `TableBuilder::SCHEMA_VERSION` is emitted as `schemaVersion` in every payload. A renderer compares it against the
@@ -76,6 +91,8 @@ that can be ignored safely.
 
 ## Payload additions per version
 
+- 1.17 (schema 1.14): `selectFilter()` and `callbackFilter()` take `multiple`, sent as `multiple` on every filter
+  (`false` by default). The value of a multiple filter is a comma separated string of option values.
 - 1.16 (schema 1.13): bulk actions take `icon`, sent as `icon` on every bulk action (`null` without one), resolved
   by the renderer like a row action icon. `selectionPreset()` takes `icon` too, sent as `icon` on every entry of
   `selectionPresets`. Tables take `selectionNoun(singular, plural)`, sent as `selectionNoun` (`singular` and `plural`,

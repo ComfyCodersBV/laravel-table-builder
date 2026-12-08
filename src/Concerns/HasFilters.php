@@ -19,8 +19,11 @@ trait HasFilters
         ?string $label = null,
         ?string $defaultValue = null,
         bool $noFilterOption = true,
-        ?string $noFilterOptionLabel = null
+        ?string $noFilterOptionLabel = null,
+        bool $multiple = false,
     ): self {
+        $this->guardMultipleOptions($key, $options, $multiple);
+
         $this->filters = $this->filters->reject(function (Filter $filter) use ($key) {
             return $filter->key === $key;
         })->push(new Filter(
@@ -30,7 +33,8 @@ trait HasFilters
             value: $defaultValue,
             noFilterOption: $noFilterOption,
             noFilterOptionLabel: $noFilterOptionLabel ?: '-',
-            type: 'select'
+            type: 'select',
+            multiple: $multiple,
         ))->values();
 
         return $this;
@@ -63,8 +67,11 @@ trait HasFilters
         ?string $label = null,
         ?string $defaultValue = null,
         bool $noFilterOption = true,
-        ?string $noFilterOptionLabel = null
+        ?string $noFilterOptionLabel = null,
+        bool $multiple = false,
     ): self {
+        $this->guardMultipleOptions($key, $options, $multiple);
+
         $this->filters = $this->filters->reject(function (Filter $filter) use ($key) {
             return $filter->key === $key;
         })->push(new Filter(
@@ -76,6 +83,7 @@ trait HasFilters
             noFilterOptionLabel: $noFilterOptionLabel ?: '-',
             type: 'select',
             callback: $callback,
+            multiple: $multiple,
         ))->values();
 
         return $this;
@@ -140,6 +148,19 @@ trait HasFilters
         ));
     }
 
+    private function guardMultipleOptions(string $key, array $options, bool $multiple): void
+    {
+        if (! $multiple) {
+            return;
+        }
+
+        foreach (array_keys($options) as $value) {
+            if (str_contains((string) $value, ',')) {
+                throw new InvalidArgumentException("The option [{$value}] of the multiple [{$key}] filter contains a comma, which separates its values.");
+            }
+        }
+    }
+
     private function defaultDateRange(?string $from, ?string $to): ?string
     {
         if (is_null($from) && is_null($to)) {
@@ -186,6 +207,6 @@ trait HasFilters
 
     public function hasFiltersEnabled(): bool
     {
-        return $this->filters()->reject(fn (Filter $filter) => is_null($filter->value))->isNotEmpty();
+        return $this->filters()->filter->hasValue()->isNotEmpty();
     }
 }

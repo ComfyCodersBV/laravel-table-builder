@@ -2,6 +2,13 @@
 
 All notable changes to `laravel-table-builder` will be documented in this file.
 
+## 1.17.0 - 2026-12-08
+* `selectFilter()` and `callbackFilter()` take `multiple`. The filter payload carries `multiple` (`false` by default), so the renderer can offer several values at once. The value stays one comma separated string in the query, such as `filter[status]=open,in_progress`. A default value can be comma separated too.
+* A `multiple` select filter applies a `whereIn` on its values, also on a relationship column such as `category.name`. Values that are not among the filter's options are dropped, and a filter without any known value left applies nothing and does not count as enabled.
+* A `multiple` callback filter still receives the raw string as its second argument, plus the known values as a list in a third argument. It is not called when none of its values are among its options. A callback filter without `multiple` is called as before.
+* Values are matched case sensitively against the option keys. An option key with a comma can never be chosen in a `multiple` filter, so `selectFilter()` and `callbackFilter()` throw an `InvalidArgumentException` for one when `multiple` is set.
+* `SCHEMA_VERSION` is now `1.14`.
+
 ## 1.16.0 - 2026-12-07
 * `bulkAction()` takes `icon`, a name the renderer resolves the same way as a row action icon, such as `archive`. The bulk action payload carries `icon` (`null` by default).
 * `selectionPreset()` takes `icon`. Every entry of `selectionPresets` carries `icon` (`null` by default).

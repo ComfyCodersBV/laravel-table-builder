@@ -219,7 +219,13 @@ class QueryBuilder extends TableBuilder
 
         $this->filters()->filter->hasValue()->each(function (Filter $filter) {
             if (is_callable($filter->callback)) {
-                ($filter->callback)($this->builder, $filter->value);
+                $this->applyCallbackFilter($filter);
+
+                return;
+            }
+
+            if ($filter->multiple) {
+                $this->applyMultipleFilter($filter);
 
                 return;
             }
@@ -242,6 +248,39 @@ class QueryBuilder extends TableBuilder
 
         $this->ignoreCase($ignoreCaseSetting);
         $this->parseTerms($parseTermsSetting);
+    }
+
+    private function applyCallbackFilter(Filter $filter): void
+    {
+        $callback = $filter->callback;
+
+        if (! $filter->multiple) {
+            $callback($this->builder, $filter->value);
+
+            return;
+        }
+
+        $callback($this->builder, $filter->value, $filter->selectedValues());
+    }
+
+    private function applyMultipleFilter(Filter $filter): void
+    {
+        $values = $filter->selectedValues();
+
+        $this->builder->where(function (BaseQueryBuilder|EloquentBuilder $builder) use ($filter, $values) {
+            if (! $builder instanceof EloquentBuilder || ! Str::contains($filter->key, '.')) {
+                $column = $builder instanceof EloquentBuilder ? $builder->qualifyColumn($filter->key) : $filter->key;
+
+                $builder->whereIn($column, $values);
+
+                return;
+            }
+
+            $builder->whereHas(
+                Str::beforeLast($filter->key, '.'),
+                fn (EloquentBuilder $relation) => $relation->whereIn($relation->qualifyColumn(Str::afterLast($filter->key, '.')), $values),
+            );
+        });
     }
 
     private function applyDateFilter(Filter $filter): void
