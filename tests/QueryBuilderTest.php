@@ -314,6 +314,62 @@ it('passes the raw value and the known values to a multiple callback filter', fu
         ->and($received)->toBe(['AAA-1,ZZZ-9,BBB-2', ['AAA-1', 'BBB-2']]);
 });
 
+it('does not call a multiple callback filter without a known value', function () {
+    $called = false;
+
+    $table = productTable('/?filter[skus]=ZZZ-9');
+    $table->column('name')->callbackFilter(
+        key: 'skus',
+        options: ['AAA-1' => 'A'],
+        callback: function ($builder) use (&$called) {
+            $called = true;
+
+            return $builder->whereRaw('1 = 0');
+        },
+        multiple: true,
+    );
+
+    expect($table->toArray()['data'])->toHaveCount(3)
+        ->and($called)->toBeFalse();
+});
+
+it('passes exactly the builder and the value to a single callback filter', function () {
+    $argumentCount = null;
+
+    $table = productTable('/?filter[cheap]=yes');
+    $table->column('name')->callbackFilter(
+        key: 'cheap',
+        options: ['yes' => 'Yes'],
+        callback: function ($builder) use (&$argumentCount) {
+            $argumentCount = func_num_args();
+
+            return $builder;
+        },
+    );
+
+    $table->toArray();
+
+    expect($argumentCount)->toBe(2);
+});
+
+it('applies the value 0 of a multiple select filter', function () {
+    $table = productTable('/?filter[is_active]=0');
+    $table->column('name')->selectFilter('is_active', [1 => 'Active', 0 => 'Inactive'], multiple: true);
+
+    expect(tableColumn($table->toArray()['data'], 'name'))->toBe(['Table']);
+});
+
+it('narrows a multiple select filter on a plain query builder', function () {
+    $request = Request::create('/?filter[sku]=BBB-2,CCC-3');
+
+    app()->instance('request', $request);
+
+    $table = new QueryBuilder(DB::table('products'), $request);
+    $table->column('name')->selectFilter('sku', ['AAA-1' => 'A', 'BBB-2' => 'B', 'CCC-3' => 'C'], multiple: true);
+
+    expect(tableColumn($table->toArray()['data'], 'name'))->toBe(['Table', 'Bench']);
+});
+
 it('ignores a filter without a value', function () {
     $table = productTable();
     $table->column('name')->selectFilter('is_active', ['1' => 'Active']);

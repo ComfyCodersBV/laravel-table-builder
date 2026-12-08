@@ -22,6 +22,8 @@ trait HasFilters
         ?string $noFilterOptionLabel = null,
         bool $multiple = false,
     ): self {
+        $this->guardMultipleOptions($key, $options, $multiple);
+
         $this->filters = $this->filters->reject(function (Filter $filter) use ($key) {
             return $filter->key === $key;
         })->push(new Filter(
@@ -68,6 +70,8 @@ trait HasFilters
         ?string $noFilterOptionLabel = null,
         bool $multiple = false,
     ): self {
+        $this->guardMultipleOptions($key, $options, $multiple);
+
         $this->filters = $this->filters->reject(function (Filter $filter) use ($key) {
             return $filter->key === $key;
         })->push(new Filter(
@@ -142,6 +146,19 @@ trait HasFilters
             presets: $presets,
             dateOnly: $dateOnly,
         ));
+    }
+
+    private function guardMultipleOptions(string $key, array $options, bool $multiple): void
+    {
+        if (! $multiple) {
+            return;
+        }
+
+        foreach (array_keys($options) as $value) {
+            if (str_contains((string) $value, ',')) {
+                throw new InvalidArgumentException("The option [{$value}] of the multiple [{$key}] filter contains a comma, which separates its values.");
+            }
+        }
     }
 
     private function defaultDateRange(?string $from, ?string $to): ?string

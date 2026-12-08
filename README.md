@@ -74,7 +74,9 @@ $table->density('normal');
 stays one comma separated string in the query, such as `filter[status]=open,in_progress`, and a default value can be
 comma separated too. A select filter applies a `whereIn` on the values that are among its options and ignores the rest.
 Without any known value left it applies nothing. A callback filter receives the raw string and, as a third argument, the
-known values as a list.
+known values as a list. Unlike a single value callback filter, it is not called when no value matches a known option.
+Values are matched case sensitively against the option keys. An option key with a comma can never be chosen, so a
+`multiple` filter with one throws an `InvalidArgumentException`.
 
 ```php
 $table->selectFilter('status', TicketStatus::options(), defaultValue: 'open,in_progress', multiple: true);
