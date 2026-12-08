@@ -64,3 +64,18 @@ it('clones every property', function () {
         ->and($clone->value)->toBe('1')
         ->and($clone->options)->toBe($original->options);
 });
+
+it('tells the renderer whether a filter takes multiple values', function () {
+    expect(filter()->toArray()['multiple'])->toBeFalse()
+        ->and(filter(['multiple' => true])->toArray()['multiple'])->toBeTrue();
+});
+
+it('splits a multiple value into the known values only', function () {
+    $filter = filter([
+        'options' => [1 => 'Active', 0 => 'Inactive'],
+        'value' => ' 1, 2,,1 ,0',
+        'multiple' => true,
+    ]);
+
+    expect($filter->selectedValues())->toBe(['1', '0']);
+});

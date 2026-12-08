@@ -259,6 +259,61 @@ it('applies a callback filter through its callback', function () {
     expect(tableColumn($table->toArray()['data'], 'name'))->toBe(['Table', 'Bench']);
 });
 
+it('narrows results to every chosen value of a multiple select filter', function () {
+    $table = productTable('/?filter[sku]=AAA-1,CCC-3');
+    $table->column('name')->selectFilter('sku', ['AAA-1' => 'A', 'BBB-2' => 'B', 'CCC-3' => 'C'], multiple: true);
+
+    expect(tableColumn($table->toArray()['data'], 'name'))->toBe(['Chair', 'Bench']);
+});
+
+it('ignores values of a multiple select filter that are not among its options', function () {
+    $table = productTable('/?filter[sku]=AAA-1,ZZZ-9');
+    $table->column('name')->selectFilter('sku', ['AAA-1' => 'A', 'BBB-2' => 'B'], multiple: true);
+
+    expect(tableColumn($table->toArray()['data'], 'name'))->toBe(['Chair']);
+});
+
+it('applies no multiple select filter when none of its values are among the options', function () {
+    $table = productTable('/?filter[sku]=ZZZ-9,');
+    $table->column('name')->selectFilter('sku', ['AAA-1' => 'A'], multiple: true);
+
+    expect($table->toArray()['data'])->toHaveCount(3)
+        ->and($table->hasFiltersEnabled())->toBeFalse();
+});
+
+it('applies a comma separated default value of a multiple select filter', function () {
+    $table = productTable();
+    $table->column('name')->selectFilter('sku', ['AAA-1' => 'A', 'BBB-2' => 'B', 'CCC-3' => 'C'], defaultValue: 'BBB-2,CCC-3', multiple: true);
+
+    expect(tableColumn($table->toArray()['data'], 'name'))->toBe(['Table', 'Bench']);
+});
+
+it('narrows a multiple select filter on a relationship column', function () {
+    $table = productTable('/?filter[category.name]=Indoor');
+    $table->column('name')->selectFilter('category.name', ['Garden' => 'Garden', 'Indoor' => 'Indoor'], multiple: true);
+
+    expect(tableColumn($table->toArray()['data'], 'name'))->toBe(['Table']);
+});
+
+it('passes the raw value and the known values to a multiple callback filter', function () {
+    $received = [];
+
+    $table = productTable('/?filter[skus]=AAA-1,ZZZ-9,BBB-2');
+    $table->column('name')->callbackFilter(
+        key: 'skus',
+        options: ['AAA-1' => 'A', 'BBB-2' => 'B'],
+        callback: function ($builder, string $value, array $values) use (&$received) {
+            $received = [$value, $values];
+
+            return $builder->whereIn('sku', $values);
+        },
+        multiple: true,
+    );
+
+    expect(tableColumn($table->toArray()['data'], 'name'))->toBe(['Chair', 'Table'])
+        ->and($received)->toBe(['AAA-1,ZZZ-9,BBB-2', ['AAA-1', 'BBB-2']]);
+});
+
 it('ignores a filter without a value', function () {
     $table = productTable();
     $table->column('name')->selectFilter('is_active', ['1' => 'Active']);

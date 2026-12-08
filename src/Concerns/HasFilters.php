@@ -19,7 +19,8 @@ trait HasFilters
         ?string $label = null,
         ?string $defaultValue = null,
         bool $noFilterOption = true,
-        ?string $noFilterOptionLabel = null
+        ?string $noFilterOptionLabel = null,
+        bool $multiple = false,
     ): self {
         $this->filters = $this->filters->reject(function (Filter $filter) use ($key) {
             return $filter->key === $key;
@@ -30,7 +31,8 @@ trait HasFilters
             value: $defaultValue,
             noFilterOption: $noFilterOption,
             noFilterOptionLabel: $noFilterOptionLabel ?: '-',
-            type: 'select'
+            type: 'select',
+            multiple: $multiple,
         ))->values();
 
         return $this;
@@ -63,7 +65,8 @@ trait HasFilters
         ?string $label = null,
         ?string $defaultValue = null,
         bool $noFilterOption = true,
-        ?string $noFilterOptionLabel = null
+        ?string $noFilterOptionLabel = null,
+        bool $multiple = false,
     ): self {
         $this->filters = $this->filters->reject(function (Filter $filter) use ($key) {
             return $filter->key === $key;
@@ -76,6 +79,7 @@ trait HasFilters
             noFilterOptionLabel: $noFilterOptionLabel ?: '-',
             type: 'select',
             callback: $callback,
+            multiple: $multiple,
         ))->values();
 
         return $this;
@@ -186,6 +190,6 @@ trait HasFilters
 
     public function hasFiltersEnabled(): bool
     {
-        return $this->filters()->reject(fn (Filter $filter) => is_null($filter->value))->isNotEmpty();
+        return $this->filters()->filter->hasValue()->isNotEmpty();
     }
 }

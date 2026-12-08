@@ -74,3 +74,16 @@ it('exposes a callback filter as a select in the payload', function () {
     expect($table->filters()->first()->toArray()['type'])->toBe('select')
         ->and($table->filters()->first()->callback)->toBeCallable();
 });
+
+it('registers select and callback filters that take multiple values', function () {
+    $table = TableBuilder::for([]);
+    $table->selectFilter('status', ['open' => 'Open'], multiple: true)
+        ->callbackFilter('priority', ['high' => 'High'], fn ($builder, $value) => $builder, multiple: true)
+        ->selectFilter('type', ['bug' => 'Bug']);
+
+    expect($table->filters()->map->toArray()->pluck('multiple', 'key')->all())->toBe([
+        'status' => true,
+        'priority' => true,
+        'type' => false,
+    ]);
+});

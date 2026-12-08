@@ -25,6 +25,7 @@ class Filter implements Arrayable
         public ?string $timezone = null,
         public array $presets = [],
         public ?bool $dateOnly = null,
+        public bool $multiple = false,
     ) {}
 
     public function clone(): static
@@ -34,7 +35,34 @@ class Filter implements Arrayable
 
     public function hasValue(): bool
     {
-        return ! is_null($this->value);
+        if (is_null($this->value)) {
+            return false;
+        }
+
+        if (! $this->multiple) {
+            return true;
+        }
+
+        return $this->selectedValues() !== [];
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function selectedValues(): array
+    {
+        if (is_null($this->value)) {
+            return [];
+        }
+
+        $knownValues = array_map(fn (int|string $value): string => (string) $value, array_keys($this->options));
+
+        $values = array_map(trim(...), explode(',', $this->value));
+
+        return array_values(array_unique(array_filter(
+            $values,
+            fn (string $value): bool => $value !== '' && in_array($value, $knownValues, true),
+        )));
     }
 
     public function isDateFilter(): bool
@@ -155,6 +183,7 @@ class Filter implements Arrayable
             'optionList' => $this->optionList(),
             'value' => $this->value,
             'type' => $this->type,
+            'multiple' => $this->multiple,
         ];
 
         if ($this->presets === []) {
