@@ -91,3 +91,37 @@ it('allows an option with a comma on a single value filter', function () {
 
     expect($table->filters())->toHaveCount(1);
 });
+
+it('sends the presets of a multiple filter as option values next to its options', function (string $method) {
+    $table = TableBuilder::for([]);
+
+    $arguments = $method === 'callbackFilter'
+        ? ['status', [1 => 'Open', 2 => 'Waiting', 7 => 'Review'], fn ($builder, $value) => $builder]
+        : ['status', [1 => 'Open', 2 => 'Waiting', 7 => 'Review']];
+
+    $table->{$method}(...$arguments, multiple: true, presets: [
+        'Action needed' => [7, '1', 7],
+        'All open' => [1, 2],
+    ]);
+
+    expect($table->filters()->first()->toArray()['presets'])->toBe([
+        ['label' => 'Action needed', 'values' => ['7', '1']],
+        ['label' => 'All open', 'values' => ['1', '2']],
+    ]);
+})->with(['selectFilter', 'callbackFilter']);
+
+it('sends no presets on a filter without them', function () {
+    $table = TableBuilder::for([]);
+    $table->selectFilter('status', ['open' => 'Open'], multiple: true);
+
+    expect($table->filters()->first()->toArray())->not->toHaveKey('presets');
+});
+
+it('refuses an invalid preset on a select filter', function (array $presets, bool $multiple) {
+    TableBuilder::for([])->selectFilter('status', ['open' => 'Open', 'closed' => 'Closed'], multiple: $multiple, presets: $presets);
+})->with([
+    'presets without multiple' => [['Open' => ['open']], false],
+    'a value that is not an option' => [['Open' => ['open', 'archived']], true],
+    'a preset without values' => [['Open' => []], true],
+    'a preset without a label' => [['' => ['open']], true],
+])->throws(InvalidArgumentException::class);

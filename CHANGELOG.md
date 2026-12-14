@@ -2,6 +2,12 @@
 
 All notable changes to `laravel-table-builder` will be documented in this file.
 
+## 1.18.0 - 2026-12-14
+* `selectFilter()` and `callbackFilter()` take `presets`, an ordered map of label to option values, such as `presets: ['Action needed' => [7, 5, 6], 'All open' => [1, 2, 3]]`. The renderer offers each preset as a quick choice that sets the filter to exactly those values.
+* The filter payload carries `presets` next to its options, a list of `label` and `values`, with the values as strings like the option keys and without duplicates. A filter without presets sends no `presets`, and a date range filter still sends its own `key` and `label` presets.
+* Presets need `multiple: true`, a label and at least one value, and every value must be one of the filter's option keys. Otherwise `selectFilter()` and `callbackFilter()` throw an `InvalidArgumentException`, so a typo in a preset fails at definition instead of filtering on nothing.
+* `SCHEMA_VERSION` is now `1.15`.
+
 ## 1.17.0 - 2026-12-08
 * `selectFilter()` and `callbackFilter()` take `multiple`. The filter payload carries `multiple` (`false` by default), so the renderer can offer several values at once. The value stays one comma separated string in the query, such as `filter[status]=open,in_progress`. A default value can be comma separated too.
 * A `multiple` select filter applies a `whereIn` on its values, also on a relationship column such as `category.name`. Values that are not among the filter's options are dropped, and a filter without any known value left applies nothing and does not count as enabled.

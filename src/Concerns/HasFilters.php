@@ -10,9 +10,13 @@ use Illuminate\Support\Str;
 use InvalidArgumentException;
 use TranquilTools\TableBuilder\Components\DateRangePreset;
 use TranquilTools\TableBuilder\Components\Filter;
+use TranquilTools\TableBuilder\Components\SelectFilterPreset;
 
 trait HasFilters
 {
+    /**
+     * @param  array<string, list<int|string>>  $presets
+     */
     public function selectFilter(
         string $key,
         array $options,
@@ -21,8 +25,11 @@ trait HasFilters
         bool $noFilterOption = true,
         ?string $noFilterOptionLabel = null,
         bool $multiple = false,
+        array $presets = [],
     ): self {
         $this->guardMultipleOptions($key, $options, $multiple);
+
+        $selectPresets = SelectFilterPreset::normalize($key, $presets, $options, $multiple);
 
         $this->filters = $this->filters->reject(function (Filter $filter) use ($key) {
             return $filter->key === $key;
@@ -35,6 +42,7 @@ trait HasFilters
             noFilterOptionLabel: $noFilterOptionLabel ?: '-',
             type: 'select',
             multiple: $multiple,
+            selectPresets: $selectPresets,
         ))->values();
 
         return $this;
@@ -60,6 +68,9 @@ trait HasFilters
         return $this;
     }
 
+    /**
+     * @param  array<string, list<int|string>>  $presets
+     */
     public function callbackFilter(
         string $key,
         array $options,
@@ -69,8 +80,11 @@ trait HasFilters
         bool $noFilterOption = true,
         ?string $noFilterOptionLabel = null,
         bool $multiple = false,
+        array $presets = [],
     ): self {
         $this->guardMultipleOptions($key, $options, $multiple);
+
+        $selectPresets = SelectFilterPreset::normalize($key, $presets, $options, $multiple);
 
         $this->filters = $this->filters->reject(function (Filter $filter) use ($key) {
             return $filter->key === $key;
@@ -84,6 +98,7 @@ trait HasFilters
             type: 'select',
             callback: $callback,
             multiple: $multiple,
+            selectPresets: $selectPresets,
         ))->values();
 
         return $this;
