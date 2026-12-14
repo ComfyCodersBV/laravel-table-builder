@@ -6,6 +6,7 @@ All notable changes to `laravel-table-builder` will be documented in this file.
 * `selectFilter()` and `callbackFilter()` take `presets`, an ordered map of label to option values, such as `presets: ['Action needed' => [7, 5, 6], 'All open' => [1, 2, 3]]`. The renderer offers each preset as a quick choice that sets the filter to exactly those values.
 * The filter payload carries `presets` next to its options, a list of `label` and `values`, with the values as strings like the option keys and without duplicates. A filter without presets sends no `presets`, and a date range filter still sends its own `key` and `label` presets.
 * Presets need `multiple: true`, a label and at least one value, and every value must be one of the filter's option keys. Otherwise `selectFilter()` and `callbackFilter()` throw an `InvalidArgumentException`, so a typo in a preset fails at definition instead of filtering on nothing.
+* New translations `filters.presets` (`Quick filters`, nl `Snelfilters`), the label of the row of presets, and `filters.only` (`Only`, nl `Alleen`), `filters.only_option` (`Only :label`, nl `Alleen :label`) and `filters.clear_all` (`Clear all`, nl `Alles wissen`) for the actions in the list of a multiple select filter.
 * `SCHEMA_VERSION` is now `1.15`.
 
 ## 1.17.0 - 2026-12-08
