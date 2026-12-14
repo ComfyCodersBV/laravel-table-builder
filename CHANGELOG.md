@@ -2,6 +2,11 @@
 
 All notable changes to `laravel-table-builder` will be documented in this file.
 
+## 1.19.0 - 2026-12-14
+* `selectFilter()`, `callbackFilter()`, `textFilter()`, `dateFilter()` and `dateRangeFilter()` take `pinned`. The renderer shows a pinned filter in the toolbar next to the search instead of in the filter dropdown.
+* The filter payload carries `pinned: true` on a pinned filter, after `presets`. A filter that is not pinned sends no `pinned`.
+* `SCHEMA_VERSION` is now `1.16`.
+
 ## 1.18.0 - 2026-12-14
 * `selectFilter()` and `callbackFilter()` take `presets`, an ordered map of label to option values, such as `presets: ['Action needed' => [7, 5, 6], 'All open' => [1, 2, 3]]`. The renderer offers each preset as a quick choice that sets the filter to exactly those values.
 * The filter payload carries `presets` next to its options, a list of `label` and `values`, with the values as strings like the option keys and without duplicates. A filter without presets sends no `presets`, and a date range filter still sends its own `key` and `label` presets.
