@@ -125,3 +125,23 @@ it('refuses an invalid preset on a select filter', function (array $presets, boo
     'a preset without values' => [['Open' => []], true],
     'a preset without a label' => [['' => ['open']], true],
 ])->throws(InvalidArgumentException::class);
+
+it('marks a pinned filter in the payload', function (string $method, array $arguments) {
+    $table = TableBuilder::for([]);
+    $table->{$method}(...$arguments, pinned: true);
+
+    expect($table->filters()->first()->toArray()['pinned'])->toBeTrue();
+})->with([
+    'select filter' => ['selectFilter', ['status', ['open' => 'Open']]],
+    'callback filter' => ['callbackFilter', ['status', ['open' => 'Open'], fn ($builder, $value) => $builder]],
+    'text filter' => ['textFilter', ['name']],
+    'date filter' => ['dateFilter', ['created_at']],
+    'date range filter' => ['dateRangeFilter', ['period']],
+]);
+
+it('sends no pinned key on a filter that is not pinned', function () {
+    $table = TableBuilder::for([]);
+    $table->selectFilter('status', ['open' => 'Open']);
+
+    expect($table->filters()->first()->toArray())->not->toHaveKey('pinned');
+});

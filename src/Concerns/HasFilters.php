@@ -26,6 +26,7 @@ trait HasFilters
         ?string $noFilterOptionLabel = null,
         bool $multiple = false,
         array $presets = [],
+        bool $pinned = false,
     ): self {
         $this->guardMultipleOptions($key, $options, $multiple);
 
@@ -43,6 +44,7 @@ trait HasFilters
             type: 'select',
             multiple: $multiple,
             selectPresets: $selectPresets,
+            pinned: $pinned,
         ))->values();
 
         return $this;
@@ -51,7 +53,8 @@ trait HasFilters
     public function textFilter(
         string $key,
         ?string $label = null,
-        ?string $defaultValue = null
+        ?string $defaultValue = null,
+        bool $pinned = false,
     ): self {
         $this->filters = $this->filters->reject(function (Filter $filter) use ($key) {
             return $filter->key === $key;
@@ -62,7 +65,8 @@ trait HasFilters
             value: $defaultValue,
             noFilterOption: false,
             noFilterOptionLabel: '-',
-            type: 'text'
+            type: 'text',
+            pinned: $pinned,
         ))->values();
 
         return $this;
@@ -81,6 +85,7 @@ trait HasFilters
         ?string $noFilterOptionLabel = null,
         bool $multiple = false,
         array $presets = [],
+        bool $pinned = false,
     ): self {
         $this->guardMultipleOptions($key, $options, $multiple);
 
@@ -99,6 +104,7 @@ trait HasFilters
             callback: $callback,
             multiple: $multiple,
             selectPresets: $selectPresets,
+            pinned: $pinned,
         ))->values();
 
         return $this;
@@ -111,6 +117,7 @@ trait HasFilters
         ?string $column = null,
         ?string $timezone = null,
         ?bool $dateOnly = null,
+        bool $pinned = false,
     ): self {
         return $this->pushFilter(new Filter(
             key: $key,
@@ -123,6 +130,7 @@ trait HasFilters
             column: $column,
             timezone: $timezone ?? $this->defaultDisplayTimezone(),
             dateOnly: $dateOnly,
+            pinned: $pinned,
         ));
     }
 
@@ -140,6 +148,7 @@ trait HasFilters
         array $presets = [],
         ?string $defaultPreset = null,
         ?bool $dateOnly = null,
+        bool $pinned = false,
     ): self {
         $presets = DateRangePreset::normalize($presets);
 
@@ -160,6 +169,7 @@ trait HasFilters
             timezone: $timezone ?? $this->defaultDisplayTimezone(),
             presets: $presets,
             dateOnly: $dateOnly,
+            pinned: $pinned,
         ));
     }
 

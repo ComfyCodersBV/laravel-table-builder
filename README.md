@@ -97,6 +97,15 @@ $table->selectFilter('status', TicketStatus::options(), multiple: true, presets:
 ]);
 ```
 
+## Pinning a filter
+
+Every filter builder takes `pinned: true`. The renderer then shows the filter in the toolbar, next to the search,
+instead of in the filter dropdown. The payload carries `pinned: true` on that filter, and no `pinned` key otherwise.
+
+```php
+$table->selectFilter('status', TicketStatus::options(), multiple: true, pinned: true);
+```
+
 ## The schema contract
 
 `TableBuilder::SCHEMA_VERSION` is emitted as `schemaVersion` in every payload. A renderer compares it against the
@@ -105,6 +114,7 @@ that can be ignored safely.
 
 ## Payload additions per version
 
+- 1.19 (schema 1.16): every filter builder takes `pinned`, sent as `pinned: true` on a pinned filter only.
 - 1.18 (schema 1.15): `selectFilter()` and `callbackFilter()` take `presets`, sent as `presets` on a multiple filter
   that has them: a list of `label` and `values`, with the values as strings like the option keys.
 - 1.17 (schema 1.14): `selectFilter()` and `callbackFilter()` take `multiple`, sent as `multiple` on every filter
