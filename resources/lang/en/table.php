@@ -35,6 +35,10 @@ return [
         'from' => 'From',
         'to' => 'To',
         'toggle' => 'Filters',
+        'presets' => 'Quick filters',
+        'only' => 'Only',
+        'only_option' => 'Only :label',
+        'clear_all' => 'Clear all',
     ],
 
     'date_presets' => [

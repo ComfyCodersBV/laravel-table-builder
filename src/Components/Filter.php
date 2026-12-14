@@ -26,6 +26,7 @@ class Filter implements Arrayable
         public array $presets = [],
         public ?bool $dateOnly = null,
         public bool $multiple = false,
+        public array $selectPresets = [],
     ) {}
 
     public function clone(): static
@@ -186,13 +187,18 @@ class Filter implements Arrayable
             'multiple' => $this->multiple,
         ];
 
-        if ($this->presets === []) {
+        $presets = [
+            ...array_values($this->presets),
+            ...$this->selectPresets,
+        ];
+
+        if ($presets === []) {
             return $array;
         }
 
         return [
             ...$array,
-            'presets' => array_values(array_map(fn (DateRangePreset $preset): array => $preset->toArray(), $this->presets)),
+            'presets' => array_map(fn (DateRangePreset|SelectFilterPreset $preset): array => $preset->toArray(), $presets),
         ];
     }
 }

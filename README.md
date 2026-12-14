@@ -83,6 +83,20 @@ $table->selectFilter('status', TicketStatus::options(), defaultValue: 'open,in_p
 $table->callbackFilter('status', TicketStatus::options(), fn ($query, string $value, array $values) => $query->whereIn('status', $values), multiple: true);
 ```
 
+### Presets of a multiple filter
+
+A `multiple` select or callback filter takes `presets`, an ordered map of label to option values. The renderer shows
+each preset as a quick choice that sets the filter to exactly those values. A preset needs a label and at least one
+value, and every value must be one of the filter's option keys: anything else throws an `InvalidArgumentException`,
+as do presets on a filter without `multiple: true`. Duplicate values are dropped.
+
+```php
+$table->selectFilter('status', TicketStatus::options(), multiple: true, presets: [
+    'Action needed' => [7, 5, 6],
+    'All open' => [1, 2, 3],
+]);
+```
+
 ## The schema contract
 
 `TableBuilder::SCHEMA_VERSION` is emitted as `schemaVersion` in every payload. A renderer compares it against the
@@ -91,6 +105,8 @@ that can be ignored safely.
 
 ## Payload additions per version
 
+- 1.18 (schema 1.15): `selectFilter()` and `callbackFilter()` take `presets`, sent as `presets` on a multiple filter
+  that has them: a list of `label` and `values`, with the values as strings like the option keys.
 - 1.17 (schema 1.14): `selectFilter()` and `callbackFilter()` take `multiple`, sent as `multiple` on every filter
   (`false` by default). The value of a multiple filter is a comma separated string of option values.
 - 1.16 (schema 1.13): bulk actions take `icon`, sent as `icon` on every bulk action (`null` without one), resolved

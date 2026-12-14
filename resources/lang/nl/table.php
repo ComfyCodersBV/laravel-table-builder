@@ -35,6 +35,10 @@ return [
         'from' => 'Van',
         'to' => 'Tot en met',
         'toggle' => 'Filters',
+        'presets' => 'Snelfilters',
+        'only' => 'Alleen',
+        'only_option' => 'Alleen :label',
+        'clear_all' => 'Alles wissen',
     ],
 
     'date_presets' => [
