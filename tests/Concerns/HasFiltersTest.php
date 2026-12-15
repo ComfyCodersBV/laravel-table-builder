@@ -162,7 +162,27 @@ it('sends a toggle filter as a select without a no filter option', function () {
         'type' => 'select',
         'multiple' => false,
         'toggle' => true,
+        'defaultValue' => 'all',
     ]);
+});
+
+it('sends the default value of a toggle filter as a string after toggle', function () {
+    $table = TableBuilder::for([]);
+    $table->toggleFilter('year', [2025 => '2025', 2026 => '2026'], fn ($builder, $value) => $builder, defaultValue: 2026);
+
+    $payload = $table->filters()->first()->toArray();
+
+    expect($payload)->toHaveKey('defaultValue', '2026')
+        ->and(array_keys($payload))->toBe([
+            'key', 'label', 'options', 'optionList', 'value', 'type', 'multiple', 'toggle', 'defaultValue',
+        ]);
+});
+
+it('sends no default value key on a filter that is not a toggle', function () {
+    $table = TableBuilder::for([]);
+    $table->selectFilter('status', ['open' => 'Open'], defaultValue: 'open');
+
+    expect($table->filters()->first()->toArray())->not->toHaveKey('defaultValue');
 });
 
 it('sends no toggle key on a filter that is not a toggle', function () {

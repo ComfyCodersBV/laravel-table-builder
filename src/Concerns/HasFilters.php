@@ -137,6 +137,7 @@ trait HasFilters
             type: 'select',
             callback: $callback,
             toggle: true,
+            defaultValue: (string) $defaultValue,
         ));
     }
 

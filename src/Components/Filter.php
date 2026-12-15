@@ -29,6 +29,7 @@ class Filter implements Arrayable
         public array $selectPresets = [],
         public bool $pinned = false,
         public bool $toggle = false,
+        public ?string $defaultValue = null,
     ) {}
 
     public function clone(): static
@@ -213,6 +214,7 @@ class Filter implements Arrayable
 
         if ($this->toggle) {
             $array['toggle'] = true;
+            $array['defaultValue'] = $this->defaultValue;
         }
 
         return $array;

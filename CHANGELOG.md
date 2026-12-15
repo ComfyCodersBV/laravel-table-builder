@@ -2,6 +2,9 @@
 
 All notable changes to `laravel-table-builder` will be documented in this file.
 
+## 1.20.1 - 2026-12-15
+* The payload of a toggle filter carries `defaultValue` after `toggle`, as a string like the option keys. The renderer can then drop the filter from the url when the default option is chosen. Other filters send no `defaultValue`.
+
 ## 1.20.0 - 2026-12-15
 * New `toggleFilter(key, options, callback, label, defaultValue)`, a single choice filter the renderer shows as a segmented control in the toolbar, such as `['all' => 'All bookings', 'without_subscription' => 'Without subscription']`.
 * A toggle filter works like a callback filter without a "no filter" option. Its default value is the first option unless `defaultValue` names another one, and the callback is also called with the default value. A value in the query string that is not one of its options falls back to the default value. As it always has a value, a toggle filter counts as enabled in `hasFiltersEnabled()`, like a select filter with a default value.

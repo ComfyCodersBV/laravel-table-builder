@@ -124,8 +124,8 @@ $table->toggleFilter('scope', [
 ], fn ($query, string $value) => $value === 'without_subscription' ? $query->whereNull('subscription_id') : $query);
 ```
 
-The payload sends it like a select filter, without the "no filter" option, plus `toggle: true` after `pinned`. Other
-filters send no `toggle` key.
+The payload sends it like a select filter, without the "no filter" option, plus `toggle: true` after `pinned` and
+`defaultValue`, the default option key as a string, after `toggle`. Other filters send no `toggle` or `defaultValue` key.
 
 ## The schema contract
 
@@ -135,6 +135,7 @@ that can be ignored safely.
 
 ## Payload additions per version
 
+- 1.20.1 (schema 1.17): a toggle filter also sends `defaultValue` after `toggle`.
 - 1.20 (schema 1.17): `toggleFilter()`, sent as a select filter with `toggle: true`, without the "no filter" option.
 - 1.19 (schema 1.16): every filter builder takes `pinned`, sent as `pinned: true` on a pinned filter only.
 - 1.18 (schema 1.15): `selectFilter()` and `callbackFilter()` take `presets`, sent as `presets` on a multiple filter
