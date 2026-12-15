@@ -99,12 +99,33 @@ $table->selectFilter('status', TicketStatus::options(), multiple: true, presets:
 
 ## Pinning a filter
 
-Every filter builder takes `pinned: true`. The renderer then shows the filter in the toolbar, next to the search,
-instead of in the filter dropdown. The payload carries `pinned: true` on that filter, and no `pinned` key otherwise.
+Every filter builder except `toggleFilter()` takes `pinned: true`. The renderer then shows the filter in the toolbar,
+next to the search, instead of in the filter dropdown. The payload carries `pinned: true` on that filter, and no
+`pinned` key otherwise. A toggle filter always sits in the toolbar.
 
 ```php
 $table->selectFilter('status', TicketStatus::options(), multiple: true, pinned: true);
 ```
+
+## Toggle filters
+
+`toggleFilter()` is a single choice filter the renderer shows as a segmented control in the toolbar. It works like a
+`callbackFilter()` without a "no filter" option: it always has a value, so the callback is called with the chosen
+value, also with the default value. The default value is the first option unless `defaultValue` names another one. A
+value in the query string that is not one of the options falls back to the default value. As it always has a value,
+it counts as enabled in `hasFiltersEnabled()`, like a select filter with a default value. A toggle filter needs at
+least two options, and its default value must be one of them, otherwise it throws an `InvalidArgumentException`. It
+takes no `multiple`, `presets` or `pinned`.
+
+```php
+$table->toggleFilter('scope', [
+    'all' => 'All bookings',
+    'without_subscription' => 'Without subscription',
+], fn ($query, string $value) => $value === 'without_subscription' ? $query->whereNull('subscription_id') : $query);
+```
+
+The payload sends it like a select filter, without the "no filter" option, plus `toggle: true` after `pinned`. Other
+filters send no `toggle` key.
 
 ## The schema contract
 
@@ -114,6 +135,7 @@ that can be ignored safely.
 
 ## Payload additions per version
 
+- 1.20 (schema 1.17): `toggleFilter()`, sent as a select filter with `toggle: true`, without the "no filter" option.
 - 1.19 (schema 1.16): every filter builder takes `pinned`, sent as `pinned: true` on a pinned filter only.
 - 1.18 (schema 1.15): `selectFilter()` and `callbackFilter()` take `presets`, sent as `presets` on a multiple filter
   that has them: a list of `label` and `values`, with the values as strings like the option keys.

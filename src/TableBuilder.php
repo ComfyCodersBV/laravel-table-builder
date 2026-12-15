@@ -57,7 +57,7 @@ class TableBuilder implements Arrayable, JsonSerializable
     use HasSelectionPresets;
     use HasTotals;
 
-    public const SCHEMA_VERSION = '1.16';
+    public const SCHEMA_VERSION = '1.17';
 
     const DEFAULT_NAME = 'default';
 

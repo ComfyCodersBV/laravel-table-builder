@@ -563,3 +563,33 @@ it('skips a search input whose normalized term is empty', function () {
 
     expect($table->toArray()['data'])->toHaveCount(3);
 });
+
+it('calls a toggle filter with its default value', function () {
+    $received = [];
+
+    $table = productTable();
+    $table->column('name')->toggleFilter(
+        key: 'price',
+        options: ['all' => 'All', 'cheap' => 'Cheap'],
+        callback: function ($builder, $value) use (&$received) {
+            $received[] = $value;
+
+            return $builder;
+        },
+    );
+
+    $table->toArray();
+
+    expect($received)->toBe(['all']);
+});
+
+it('calls a toggle filter with the chosen value', function () {
+    $table = productTable('/?filter[price]=cheap');
+    $table->column('name')->toggleFilter(
+        key: 'price',
+        options: ['all' => 'All', 'cheap' => 'Cheap'],
+        callback: fn ($builder, $value) => $value === 'cheap' ? $builder->where('price', '<', 25) : $builder,
+    );
+
+    expect(tableColumn($table->toArray()['data'], 'name'))->toBe(['Table', 'Bench']);
+});

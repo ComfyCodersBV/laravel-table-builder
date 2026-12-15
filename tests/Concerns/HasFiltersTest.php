@@ -145,3 +145,72 @@ it('sends no pinned key on a filter that is not pinned', function () {
 
     expect($table->filters()->first()->toArray())->not->toHaveKey('pinned');
 });
+
+it('sends a toggle filter as a select without a no filter option', function () {
+    $table = TableBuilder::for([]);
+    $table->toggleFilter('scope', ['all' => 'All bookings', 'without_subscription' => 'Without subscription'], fn ($builder, $value) => $builder, label: 'Scope');
+
+    expect($table->filters()->first()->toArray())->toBe([
+        'key' => 'scope',
+        'label' => 'Scope',
+        'options' => ['all' => 'All bookings', 'without_subscription' => 'Without subscription'],
+        'optionList' => [
+            ['value' => 'all', 'label' => 'All bookings'],
+            ['value' => 'without_subscription', 'label' => 'Without subscription'],
+        ],
+        'value' => 'all',
+        'type' => 'select',
+        'multiple' => false,
+        'toggle' => true,
+    ]);
+});
+
+it('sends no toggle key on a filter that is not a toggle', function () {
+    $table = TableBuilder::for([]);
+    $table->callbackFilter('status', ['open' => 'Open'], fn ($builder, $value) => $builder);
+
+    expect($table->filters()->first()->toArray())->not->toHaveKey('toggle');
+});
+
+it('starts a toggle filter on its default value', function () {
+    $table = TableBuilder::for([]);
+    $table->toggleFilter('year', [2025 => '2025', 2026 => '2026'], fn ($builder, $value) => $builder, defaultValue: 2026);
+
+    expect($table->filters()->first()->value)->toBe('2026');
+});
+
+it('falls back to the default value of a toggle filter for an unknown value', function (string $query) {
+    $table = new TableBuilder([], Request::create("/?filter[scope]={$query}"));
+    $table->toggleFilter('scope', ['all' => 'All', 'mine' => 'Mine'], fn ($builder, $value) => $builder, defaultValue: 'mine');
+
+    expect($table->filters()->first()->value)->toBe('mine');
+})->with([
+    'an unknown value' => ['archived'],
+    'an empty value' => [''],
+]);
+
+it('takes a known value of a toggle filter from the query string', function () {
+    $table = new TableBuilder([], Request::create('/?filter[scope]=all'));
+    $table->toggleFilter('scope', ['all' => 'All', 'mine' => 'Mine'], fn ($builder, $value) => $builder, defaultValue: 'mine');
+
+    expect($table->filters()->first()->value)->toBe('all');
+});
+
+it('refuses an invalid toggle filter', function (array $options, int|string|null $defaultValue) {
+    TableBuilder::for([])->toggleFilter('scope', $options, fn ($builder, $value) => $builder, defaultValue: $defaultValue);
+})->with([
+    'a single option' => [['all' => 'All'], null],
+    'no options' => [[], null],
+    'a default value that is not an option' => [['all' => 'All', 'mine' => 'Mine'], 'archived'],
+])->throws(InvalidArgumentException::class);
+
+it('takes a value of a toggle filter with integer options from the query string', function (string $query, string $expected) {
+    $table = new TableBuilder([], Request::create("/?filter[year]={$query}"));
+    $table->toggleFilter('year', [2025 => '2025', 2026 => '2026'], fn ($builder, $value) => $builder, defaultValue: 2026);
+
+    expect($table->filters()->first()->value)->toBe($expected);
+})->with([
+    'a known value' => ['2025', '2025'],
+    'a value with a leading zero' => ['02025', '2026'],
+    'a decimal value' => ['2025.0', '2026'],
+]);

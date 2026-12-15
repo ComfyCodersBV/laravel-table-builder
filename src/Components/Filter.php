@@ -28,6 +28,7 @@ class Filter implements Arrayable
         public bool $multiple = false,
         public array $selectPresets = [],
         public bool $pinned = false,
+        public bool $toggle = false,
     ) {}
 
     public function clone(): static
@@ -65,6 +66,15 @@ class Filter implements Arrayable
             $values,
             fn (string $value): bool => $value !== '' && in_array($value, $knownValues, true),
         )));
+    }
+
+    public function acceptsValue(string $value): bool
+    {
+        if (! $this->toggle) {
+            return true;
+        }
+
+        return array_key_exists($value, $this->options);
     }
 
     public function isDateFilter(): bool
@@ -199,6 +209,10 @@ class Filter implements Arrayable
 
         if ($this->pinned) {
             $array['pinned'] = true;
+        }
+
+        if ($this->toggle) {
+            $array['toggle'] = true;
         }
 
         return $array;

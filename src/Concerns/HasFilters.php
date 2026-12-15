@@ -110,6 +110,36 @@ trait HasFilters
         return $this;
     }
 
+    public function toggleFilter(
+        string $key,
+        array $options,
+        callable $callback,
+        ?string $label = null,
+        int|string|null $defaultValue = null,
+    ): self {
+        if (count($options) < 2) {
+            throw new InvalidArgumentException("The toggle filter [{$key}] needs at least two options.");
+        }
+
+        $defaultValue ??= array_key_first($options);
+
+        if (! array_key_exists($defaultValue, $options)) {
+            throw new InvalidArgumentException("The default value [{$defaultValue}] is not one of the options of the [{$key}] toggle filter.");
+        }
+
+        return $this->pushFilter(new Filter(
+            key: $key,
+            label: $label ?: Str::headline($key),
+            options: $options,
+            value: (string) $defaultValue,
+            noFilterOption: false,
+            noFilterOptionLabel: '-',
+            type: 'select',
+            callback: $callback,
+            toggle: true,
+        ));
+    }
+
     public function dateFilter(
         string $key,
         ?string $label = null,
@@ -219,9 +249,15 @@ trait HasFilters
         $queryFilters = is_array($queryFilters) ? $queryFilters : [];
 
         return $this->filters->map->clone()->keyBy->key->each(function (Filter $filter) use ($queryFilters) {
-            if (array_key_exists($filter->key, $queryFilters) && ! is_array($queryFilters[$filter->key])) {
-                $filter->value = $queryFilters[$filter->key];
+            if (! array_key_exists($filter->key, $queryFilters) || is_array($queryFilters[$filter->key])) {
+                return;
             }
+
+            if (! $filter->acceptsValue((string) $queryFilters[$filter->key])) {
+                return;
+            }
+
+            $filter->value = $filter->toggle ? (string) $queryFilters[$filter->key] : $queryFilters[$filter->key];
         });
     }
 
