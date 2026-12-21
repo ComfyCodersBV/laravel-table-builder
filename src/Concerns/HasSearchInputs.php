@@ -154,7 +154,7 @@ trait HasSearchInputs
         }
 
         $term = (string) $searchInput->value;
-        $cacheKey = sprintf('%d:%s', count($this->filters), $term);
+        $cacheKey = sprintf('%s|%s', $this->filters->map(fn (Filter $filter): int => spl_object_id($filter))->implode(','), $term);
 
         if ($this->resolvedSearchKey !== $cacheKey || is_null($this->resolvedSearch)) {
             $this->resolvedSearch = (new SearchSyntaxResolver($this->filters))->resolve($term);
