@@ -68,7 +68,7 @@ it('rejects an unknown breakpoint for the grid', function () {
     TableBuilder::for([])->gridBelow('phone');
 })->throws(InvalidArgumentException::class);
 
-it('renders as a spreadsheet', function () {
+it('renders as a spreadsheet', function (): void {
     $payload = TableBuilder::for([])->spreadsheet()->stickyFirstColumn()->toArray();
 
     expect($payload['layout'])->toBe('spreadsheet')
@@ -77,7 +77,7 @@ it('renders as a spreadsheet', function () {
         ->and($payload['layouts'])->toBe([]);
 });
 
-it('offers the table and grid layouts on a plain toggle', function () {
+it('offers the table and grid layouts on a plain toggle', function (): void {
     $payload = TableBuilder::for([])->layoutToggle()->toArray();
 
     expect($payload['layouts'])->toBe([
@@ -86,7 +86,7 @@ it('offers the table and grid layouts on a plain toggle', function () {
     ]);
 });
 
-it('reads only the layouts of the toggle from the query', function (string $requested, string $expected) {
+it('reads only the layouts of the toggle from the query', function (string $requested, string $expected): void {
     $table = new TableBuilder([], Request::create("/?layout={$requested}"));
     $table->layoutToggle([
         'table',
@@ -111,7 +111,7 @@ it('reads only the layouts of the toggle from the query', function (string $requ
     ],
 ]);
 
-it('keeps the default layout on the toggle', function () {
+it('keeps the default layout on the toggle', function (): void {
     $table = new TableBuilder([], Request::create('/?layout=spreadsheet'));
     $table->spreadsheet()->layoutToggle();
 
@@ -125,7 +125,7 @@ it('keeps the default layout on the toggle', function () {
         ]);
 });
 
-it('rejects a toggle with an unknown layout or a single layout', function (array $layouts) {
+it('rejects a toggle with an unknown layout or a single layout', function (array $layouts): void {
     TableBuilder::for([])->layoutToggle($layouts);
 })->throws(InvalidArgumentException::class)->with([
     'unknown' => [

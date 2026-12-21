@@ -108,7 +108,7 @@ it('requires saveUsing for an editable column on a relationship', function () {
     TableBuilder::for(Product::query())->column('category.name', editable: Editable::text());
 })->throws(InvalidArgumentException::class);
 
-it('tells the renderer whether an editor may be emptied', function (Editable $editable, bool $nullable) {
+it('tells the renderer whether an editor may be emptied', function (Editable $editable, bool $nullable): void {
     expect($editable->toArray()['nullable'])->toBe($nullable);
 })->with([
     'text' => [

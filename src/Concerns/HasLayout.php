@@ -51,18 +51,18 @@ trait HasLayout
     }
 
     /**
-     * @param  bool|array<int, string>  $layouts
+     * @param  bool|array<int, string>  $enabled
      */
-    public function layoutToggle(bool|array $layouts = true): self
+    public function layoutToggle(bool|array $enabled = true): self
     {
-        if (is_bool($layouts)) {
-            $this->layoutToggle = $layouts;
+        if (is_bool($enabled)) {
+            $this->layoutToggle = $enabled;
             $this->toggleLayouts = self::DEFAULT_TOGGLE_LAYOUTS;
 
             return $this;
         }
 
-        $layouts = array_values(array_unique(array_map(self::knownLayout(...), $layouts)));
+        $layouts = array_values(array_unique(array_map(self::knownLayout(...), $enabled)));
 
         if (count($layouts) < 2) {
             throw new InvalidArgumentException('The layout toggle needs at least two layouts.');

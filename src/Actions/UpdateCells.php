@@ -57,7 +57,13 @@ class UpdateCells
 
         foreach ($changes as $index => $change) {
             try {
-                $prepared[$index] = $this->updateCell->prepare($scope, $change['column'], $keyName, $change['id'], $change['value']);
+                $prepared[$index] = $this->updateCell->prepare(
+                    $scope,
+                    $change['column'],
+                    $keyName,
+                    $change['id'],
+                    $change['value'],
+                );
             } catch (ValidationException $exception) {
                 $errors["changes.{$index}.value"] = $exception->validator->errors()->get('value');
             } catch (AuthorizationException) {

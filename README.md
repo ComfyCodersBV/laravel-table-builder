@@ -166,7 +166,9 @@ and nothing is saved. The saves then run in one database transaction, so a save 
 before it. A `saveUsing()` callback that writes outside that database connection is not rolled back. A JSON request gets
 `updated` and `cells`, a list of `id`, `column`, `value`, `display` and `editable` in the order of the changes.
 
-A batch holds at most 500 changes, set by `table-builder.inline_edit.batch_limit`. The payload sends the limit and the
+A batch holds at most 500 changes, set by `table-builder.inline_edit.batch_limit`. Every change reads its row, saves
+it and reads it again, so a batch runs about three queries per cell: lower the limit for a table with an expensive
+query. The payload sends the limit and the
 signed url in `inlineEdit` as `batchLimit` and `batchUrl`. An editor sends `nullable`, `false` for a checkbox, a toggle
 or an editor whose `rules()` hold `required`, so a renderer knows which cells it may empty.
 

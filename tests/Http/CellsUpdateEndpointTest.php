@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\URL;
 use TranquilTools\TableBuilder\AbstractTable;
@@ -16,9 +17,10 @@ class BatchEditProductsTable extends AbstractTable
         return true;
     }
 
-    public function for()
+    public function for(): Builder
     {
-        return Product::query()->where('is_active', true);
+        return Product::query()
+            ->where('is_active', true);
     }
 
     public function configure(TableBuilder $table): void
@@ -54,7 +56,7 @@ class PriceOnlyBatchEditProductsTable extends BatchEditProductsTable
 
 class UnguardedBatchEditProductsTable extends AbstractTable
 {
-    public function for()
+    public function for(): Builder
     {
         return Product::query();
     }
@@ -72,7 +74,7 @@ function cellsUpdateUrl(string $tableClass): string
     ]);
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->apple = Product::query()
         ->create([
             'name' => 'Apple',
@@ -101,7 +103,7 @@ beforeEach(function () {
         ]);
 });
 
-it('saves every cell of the batch and answers each new value and display', function () {
+it('saves every cell of the batch and answers each new value and display', function (): void {
     $this->postJson(cellsUpdateUrl(BatchEditProductsTable::class), [
         'changes' => [
             [
@@ -156,7 +158,7 @@ it('saves every cell of the batch and answers each new value and display', funct
         ->and($this->pear->refresh()->name)->toBe('Fig');
 });
 
-it('saves nothing and answers 422 per index when one cell is invalid', function () {
+it('saves nothing and answers 422 per index when one cell is invalid', function (): void {
     $this->postJson(cellsUpdateUrl(BatchEditProductsTable::class), [
         'changes' => [
             [
@@ -187,7 +189,7 @@ it('saves nothing and answers 422 per index when one cell is invalid', function 
         ->and($this->pear->refresh()->price)->toBe(20);
 });
 
-it('marks a row the column may not be edited on and a row outside the query per index', function () {
+it('marks a row the column may not be edited on and a row outside the query per index', function (): void {
     $this->postJson(cellsUpdateUrl(BatchEditProductsTable::class), [
         'changes' => [
             [
@@ -222,7 +224,7 @@ it('marks a row the column may not be edited on and a row outside the query per 
         ->and($this->inactive->refresh()->name)->toBe('Inactive');
 });
 
-it('rolls back the cells already saved when a later save fails', function () {
+it('rolls back the cells already saved when a later save fails', function (): void {
     $this->withoutExceptionHandling();
 
     expect(fn () => $this->postJson(cellsUpdateUrl(BatchEditProductsTable::class), [
@@ -244,7 +246,7 @@ it('rolls back the cells already saved when a later save fails', function () {
         ->and($this->pear->refresh()->sort_order)->toBe(0);
 });
 
-it('answers 403 when the table does not authorize one of the columns', function () {
+it('answers 403 when the table does not authorize one of the columns', function (): void {
     $this->postJson(cellsUpdateUrl(PriceOnlyBatchEditProductsTable::class), [
         'changes' => [
             [
@@ -266,7 +268,7 @@ it('answers 403 when the table does not authorize one of the columns', function 
     ]);
 });
 
-it('answers 403 when the table does not override authorizeEdit', function () {
+it('answers 403 when the table does not override authorizeEdit', function (): void {
     $this->postJson(cellsUpdateUrl(UnguardedBatchEditProductsTable::class), [
         'changes' => [
             [
@@ -280,7 +282,7 @@ it('answers 403 when the table does not override authorizeEdit', function () {
     expect($this->apple->refresh()->name)->toBe('Apple');
 });
 
-it('answers 404 when one of the columns is not editable', function () {
+it('answers 404 when one of the columns is not editable', function (): void {
     $this->postJson(cellsUpdateUrl(BatchEditProductsTable::class), [
         'changes' => [
             [
@@ -302,7 +304,7 @@ it('answers 404 when one of the columns is not editable', function () {
     ]);
 });
 
-it('rejects a batch above the configured limit', function () {
+it('rejects a batch above the configured limit', function (): void {
     config()->set('table-builder.inline_edit.batch_limit', 2);
 
     $change = [
@@ -322,7 +324,7 @@ it('rejects a batch above the configured limit', function () {
     expect($this->apple->refresh()->price)->toBe(10);
 });
 
-it('rejects an empty or malformed batch', function (mixed $changes, string $error) {
+it('rejects an empty or malformed batch', function (mixed $changes, string $error): void {
     $this->postJson(cellsUpdateUrl(BatchEditProductsTable::class), [
         'changes' => $changes,
     ])->assertJsonValidationErrors($error);
@@ -354,7 +356,7 @@ it('rejects an empty or malformed batch', function (mixed $changes, string $erro
     ],
 ]);
 
-it('rejects an unsigned batch', function () {
+it('rejects an unsigned batch', function (): void {
     $this->postJson('/table/update-cells?table='.base64_encode(BatchEditProductsTable::class), [
         'changes' => [
             [
@@ -366,7 +368,7 @@ it('rejects an unsigned batch', function () {
     ])->assertForbidden();
 });
 
-it('sends the signed batch url and limit with the inline edit payload', function () {
+it('sends the signed batch url and limit with the inline edit payload', function (): void {
     config()->set('table-builder.inline_edit.batch_limit', 50);
 
     $payload = (new BatchEditProductsTable)->make()->toArray()['inlineEdit'];
@@ -376,7 +378,7 @@ it('sends the signed batch url and limit with the inline edit payload', function
         ->and($payload['batchLimit'])->toBe(50);
 });
 
-it('refuses to edit cells of a collection table', function () {
+it('refuses to edit cells of a collection table', function (): void {
     TableBuilder::for(collect([
         [
             'id' => 1,

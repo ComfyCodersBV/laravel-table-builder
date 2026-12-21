@@ -7,8 +7,8 @@ namespace TranquilTools\TableBuilder\Concerns;
 use Illuminate\Support\Collection;
 use LogicException;
 use TranquilTools\TableBuilder\Components\Column;
-use TranquilTools\TableBuilder\Http\Requests\CellsUpdateRequest;
 use TranquilTools\TableBuilder\Routing\SignedTableUrl;
+use TranquilTools\TableBuilder\Support\InlineEditLimits;
 
 trait HasInlineEditing
 {
@@ -62,7 +62,7 @@ trait HasInlineEditing
             'batchUrl' => app('router')->has('table.update-cells')
                 ? SignedTableUrl::make('table.update-cells', $this->configurator::class, $parameters)
                 : null,
-            'batchLimit' => CellsUpdateRequest::limit(),
+            'batchLimit' => InlineEditLimits::batch(),
         ];
     }
 
