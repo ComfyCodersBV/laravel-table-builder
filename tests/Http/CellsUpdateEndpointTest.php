@@ -10,6 +10,7 @@ use TranquilTools\TableBuilder\AbstractTable;
 use TranquilTools\TableBuilder\Components\Editable;
 use TranquilTools\TableBuilder\TableBuilder;
 use TranquilTools\TableBuilder\Tests\Fixtures\Product;
+use TranquilTools\TableBuilder\Tests\Fixtures\Ticket;
 
 class BatchEditProductsTable extends AbstractTable
 {
@@ -65,6 +66,24 @@ class UnguardedBatchEditProductsTable extends AbstractTable
     public function configure(TableBuilder $table): void
     {
         $table->column('name', editable: Editable::text());
+    }
+}
+
+class UuidBatchEditTicketsTable extends AbstractTable
+{
+    public function authorizeEdit(Request $request, string $column): bool
+    {
+        return true;
+    }
+
+    public function for(): Builder
+    {
+        return Ticket::query();
+    }
+
+    public function configure(TableBuilder $table): void
+    {
+        $table->column('title', editable: Editable::text());
     }
 }
 
@@ -437,4 +456,54 @@ it('reads the rows of a batch with the same number of queries for any number of 
 
     expect($selectsFor(1))->toBe($selectsFor(10))
         ->and($products->last()->refresh()->price)->toBe(10);
+});
+
+it('finds the rows of a batch by string keys and by numeric keys sent as strings', function (): void {
+    $first = Ticket::query()
+        ->create([
+            'uuid' => '0b9f3c1e-6d1a-4a7e-9a52-1f0c2d3e4f50',
+            'title' => 'First',
+        ]);
+
+    $second = Ticket::query()
+        ->create([
+            'uuid' => '7c4e2a10-3b5d-4f6e-8a9b-0c1d2e3f4a5b',
+            'title' => 'Second',
+        ]);
+
+    $this->postJson(cellsUpdateUrl(UuidBatchEditTicketsTable::class), [
+        'changes' => [
+            [
+                'id' => $second->uuid,
+                'column' => 'title',
+                'value' => 'Two',
+            ],
+            [
+                'id' => $first->uuid,
+                'column' => 'title',
+                'value' => 'One',
+            ],
+        ],
+    ])
+        ->assertOk()
+        ->assertJsonPath('cells.0.value', 'Two')
+        ->assertJsonPath('cells.1.value', 'One');
+
+    $this->postJson(cellsUpdateUrl(BatchEditProductsTable::class), [
+        'changes' => [
+            [
+                'id' => (string) $this->apple->id,
+                'column' => 'price',
+                'value' => 7,
+            ],
+        ],
+    ])
+        ->assertOk()
+        ->assertJsonPath('cells.0.value', 7);
+
+    expect(Ticket::query()->orderBy('title')->pluck('title')->all())->toBe([
+        'One',
+        'Two',
+    ])
+        ->and($this->apple->refresh()->price)->toBe(7);
 });

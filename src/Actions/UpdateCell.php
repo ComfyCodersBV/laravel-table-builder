@@ -135,8 +135,11 @@ class UpdateCell
      * @param  array<int, int|string>  $ids
      * @return Collection<array-key, mixed>
      */
-    public function findMany(EloquentBuilder|BaseQueryBuilder|SpatieQueryBuilder $scope, string $keyName, array $ids): Collection
-    {
+    public function findMany(
+        EloquentBuilder|BaseQueryBuilder|SpatieQueryBuilder $scope,
+        string $keyName,
+        array $ids,
+    ): Collection {
         $query = $this->unordered($scope);
 
         $column = $query instanceof EloquentBuilder ? $query->qualifyColumn($keyName) : $keyName;
@@ -145,8 +148,11 @@ class UpdateCell
             ->keyBy(fn (mixed $row): string => (string) data_get($row, $keyName));
     }
 
-    private function find(EloquentBuilder|BaseQueryBuilder|SpatieQueryBuilder $scope, string $keyName, int|string $id): mixed
-    {
+    public function find(
+        EloquentBuilder|BaseQueryBuilder|SpatieQueryBuilder $scope,
+        string $keyName,
+        int|string $id,
+    ): mixed {
         return $this->scoped($scope, $keyName, $id)->first();
     }
 

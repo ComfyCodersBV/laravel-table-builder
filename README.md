@@ -167,7 +167,7 @@ before it. A `saveUsing()` callback that writes outside that database connection
 `updated` and `cells`, a list of `id`, `column`, `value`, `display` and `editable` in the order of the changes.
 
 A batch reads all its rows in one query on the query of the table before it validates, and once more after the saves
-for the new values, so the reads do not grow with the number of cells. Each cell is still saved on its own. A batch
+for the new values, so the reads do not grow with the number of cells. A key the database matches but PHP does not, such as `05` for `5` or another case under a case-insensitive collation, is read on its own. Each cell is still saved on its own. A batch
 holds at most 500 changes, set by `table-builder.inline_edit.batch_limit`. The payload sends the limit and the signed
 url in `inlineEdit` as `batchLimit` and `batchUrl`. An editor sends `nullable`, `false` for a checkbox, a toggle
 or an editor whose `rules()` hold `required`, so a renderer knows which cells it may empty.

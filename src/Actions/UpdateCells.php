@@ -34,7 +34,9 @@ class UpdateCells
     ): array {
         $ids = array_column($changes, 'id');
 
-        $prepared = $this->prepare($this->updateCell->findMany($scope, $keyName, $ids), $changes);
+        $rows = $this->updateCell->findMany($scope, $keyName, $ids);
+
+        $prepared = $this->prepare($scope, $keyName, $rows, $changes);
 
         return $this->connection($scope)->transaction(function () use ($scope, $keyName, $changes, $prepared, $ids): array {
             foreach ($changes as $index => $change) {
@@ -44,7 +46,7 @@ class UpdateCells
             $fresh = $this->updateCell->findMany($scope, $keyName, $ids);
 
             return collect($changes)
-                ->map(fn (array $change, int $index): mixed => $fresh->get((string) $change['id'])
+                ->map(fn (array $change, int $index): mixed => $this->row($scope, $keyName, $fresh, $change['id'])
                     ?? $this->updateCell->storedRow($change['column'], $prepared[$index]))
                 ->all();
         });
@@ -57,8 +59,12 @@ class UpdateCells
      *
      * @throws ValidationException
      */
-    private function prepare(Collection $rows, array $changes): array
-    {
+    private function prepare(
+        EloquentBuilder|BaseQueryBuilder|SpatieQueryBuilder $scope,
+        string $keyName,
+        Collection $rows,
+        array $changes,
+    ): array {
         $prepared = [];
         $errors = [];
 
@@ -66,7 +72,7 @@ class UpdateCells
             try {
                 $prepared[$index] = $this->updateCell->prepareRow(
                     $change['column'],
-                    $rows->get((string) $change['id']),
+                    $this->row($scope, $keyName, $rows, $change['id']),
                     $change['value'],
                 );
             } catch (ValidationException $exception) {
@@ -91,6 +97,18 @@ class UpdateCells
         }
 
         return $prepared;
+    }
+
+    /**
+     * @param  Collection<array-key, mixed>  $rows
+     */
+    private function row(
+        EloquentBuilder|BaseQueryBuilder|SpatieQueryBuilder $scope,
+        string $keyName,
+        Collection $rows,
+        int|string $id,
+    ): mixed {
+        return $rows->get((string) $id) ?? $this->updateCell->find($scope, $keyName, $id);
     }
 
     private function connection(EloquentBuilder|BaseQueryBuilder|SpatieQueryBuilder $scope): ConnectionInterface
