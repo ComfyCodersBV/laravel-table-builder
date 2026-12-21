@@ -458,7 +458,7 @@ it('reads the rows of a batch with the same number of queries for any number of 
         ->and($products->last()->refresh()->price)->toBe(10);
 });
 
-it('finds the rows of a batch by string keys and by numeric keys sent as strings', function (): void {
+it('finds the rows of a batch by string keys and by keys only the database matches', function (): void {
     $first = Ticket::query()
         ->create([
             'uuid' => '0b9f3c1e-6d1a-4a7e-9a52-1f0c2d3e4f50',
@@ -492,7 +492,7 @@ it('finds the rows of a batch by string keys and by numeric keys sent as strings
     $this->postJson(cellsUpdateUrl(BatchEditProductsTable::class), [
         'changes' => [
             [
-                'id' => (string) $this->apple->id,
+                'id' => '0'.$this->apple->id,
                 'column' => 'price',
                 'value' => 7,
             ],
