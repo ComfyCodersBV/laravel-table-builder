@@ -12,6 +12,11 @@ use TranquilTools\TableBuilder\Tests\Fixtures\Product;
 
 class CellEditProductsTable extends AbstractTable
 {
+    public function authorizeEdit(Request $request, string $column): bool
+    {
+        return true;
+    }
+
     /**
      * @var array<int, array{0: Product, 1: mixed}>
      */
@@ -54,8 +59,26 @@ class ForbiddenCellEditProductsTable extends CellEditProductsTable
     }
 }
 
+class UnguardedCellEditProductsTable extends AbstractTable
+{
+    public function for()
+    {
+        return Product::query();
+    }
+
+    public function configure(TableBuilder $table): void
+    {
+        $table->column('name', editable: Editable::text());
+    }
+}
+
 class BaseQueryCellEditTable extends AbstractTable
 {
+    public function authorizeEdit(Request $request, string $column): bool
+    {
+        return true;
+    }
+
     public function for()
     {
         return DB::table('products');
@@ -208,6 +231,16 @@ it('hands a decimal to saveUsing instead of saving the column', function () {
 
 it('answers 403 when the table does not authorize editing the column', function () {
     $this->postJson(cellUpdateUrl(ForbiddenCellEditProductsTable::class), [
+        'id' => $this->apple->id,
+        'column' => 'name',
+        'value' => 'Pear',
+    ])->assertForbidden();
+
+    expect($this->apple->refresh()->name)->toBe('Apple');
+});
+
+it('answers 403 when the table does not override authorizeEdit', function () {
+    $this->postJson(cellUpdateUrl(UnguardedCellEditProductsTable::class), [
         'id' => $this->apple->id,
         'column' => 'name',
         'value' => 'Pear',

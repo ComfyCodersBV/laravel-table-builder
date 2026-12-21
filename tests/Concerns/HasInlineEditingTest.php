@@ -10,6 +10,11 @@ use TranquilTools\TableBuilder\Tests\Fixtures\Product;
 
 class InlineEditingPayloadTable extends AbstractTable
 {
+    public function authorizeEdit(Request $request, string $column): bool
+    {
+        return true;
+    }
+
     public function for()
     {
         return Product::query()->orderBy('id');
@@ -34,6 +39,11 @@ class UnauthorizedInlineEditingPayloadTable extends InlineEditingPayloadTable
 
 class CollectionInlineEditingPayloadTable extends AbstractTable
 {
+    public function authorizeEdit(Request $request, string $column): bool
+    {
+        return true;
+    }
+
     public function for()
     {
         return collect([

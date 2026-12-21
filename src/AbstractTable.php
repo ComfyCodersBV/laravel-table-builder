@@ -45,7 +45,7 @@ abstract class AbstractTable
 
     public function authorizeEdit(Request $request, string $column): bool
     {
-        return $this->authorize($request);
+        return false;
     }
 
     /**

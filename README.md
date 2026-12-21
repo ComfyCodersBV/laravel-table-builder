@@ -131,8 +131,8 @@ The payload sends it like a select filter, without the "no filter" option, plus 
 
 A column takes `editable`, an editor the renderer shows in the cell. The signed `table.update-cell` endpoint validates
 and stores the value, so the table needs an `AbstractTable` class and a query. Editing is gated twice, the same way in
-the payload and in the endpoint: `authorizeEdit(Request $request, string $column)` on the table class, which defaults
-to `authorize()`, and `can()` on the editor per row.
+the payload and in the endpoint: `authorizeEdit(Request $request, string $column)` on the table class, which refuses
+by default, and `can()` on the editor per row.
 
 ```php
 use TranquilTools\TableBuilder\Components\Editable;
