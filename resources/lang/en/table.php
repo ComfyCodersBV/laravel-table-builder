@@ -58,6 +58,7 @@ return [
         'toggle' => 'Layout',
         'table' => 'List',
         'grid' => 'Grid',
+        'spreadsheet' => 'Spreadsheet',
     ],
 
     'sort' => [
@@ -82,6 +83,15 @@ return [
         'error' => 'Something went wrong while saving this value.',
         'forbidden' => 'You may not change this value.',
         'not_found' => 'This row no longer exists or is out of reach.',
+    ],
+
+    'spreadsheet' => [
+        'label' => 'Spreadsheet',
+        'saved' => ':count cells saved.',
+        'copied' => ':count cells copied.',
+        'skipped' => ':count cells were skipped because they cannot be changed.',
+        'too_many' => 'You can change at most :limit cells at once.',
+        'failed' => 'No cells were saved. Check the marked cells.',
     ],
 
     'pagination' => [

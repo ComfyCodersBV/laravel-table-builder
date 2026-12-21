@@ -3,9 +3,12 @@
 All notable changes to `laravel-table-builder` will be documented in this file.
 
 ## 1.22.0 - 2026-12-21
+* New layout `spreadsheet`, set with `spreadsheet()` or `layout('spreadsheet')`, for a renderer that shows the table as a grid of cells to navigate, copy and paste. New `stickyFirstColumn()`, sent as `stickyFirstColumn` after `gridBelow`, keeps the first column in view.
+* `layoutToggle()` takes a list of layouts, such as `layoutToggle(['table', 'spreadsheet'])`, with at least two known layouts, otherwise it throws an `InvalidArgumentException`. `layoutToggle()` with `true` still offers `table` and `grid`. The payload carries `layouts` after `layoutToggle`, the layouts of the toggle with the default layout always among them, or an empty list without a toggle. A layout in the query that is not on the toggle is ignored.
 * New signed endpoint `POST /table/update-cells`, named `table.update-cells`, with `changes`, a list of `id`, `column` and `value`, at most `table-builder.inline_edit.batch_limit` (500) long. It answers 403 when `authorizeEdit()` refuses one of the columns and 404 when one is not editable. Every cell is checked and validated like `table.update-cell` before anything is saved, and a value that does not fit, a row `can()` refuses or a row outside the query answers 422 with the message under `changes.{index}.value`, saving nothing. The saves run in one database transaction. A JSON request gets `updated` and `cells`, each with `id`, `column`, `value`, `display` and `editable`.
 * `inlineEdit` carries `batchUrl`, the signed url of the new endpoint, and `batchLimit`. An editor sends `nullable` after `placeholder`, `false` for a checkbox, a toggle or an editor whose `rules()` hold `required`. `updateCells()` on a collection table throws a `LogicException`.
 * `UpdateCell` has `prepare()` and `apply()`, used by the new `UpdateCells` action.
+* New translations `layout.spreadsheet` (`Spreadsheet`, nl `Rekenblad`) and `spreadsheet.label`, `spreadsheet.saved`, `spreadsheet.copied`, `spreadsheet.skipped`, `spreadsheet.too_many` and `spreadsheet.failed` for the renderer.
 * `SCHEMA_VERSION` is now `1.19`.
 
 ## 1.21.0 - 2026-12-21

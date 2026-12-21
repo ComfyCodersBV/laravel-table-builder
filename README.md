@@ -170,6 +170,21 @@ A batch holds at most 500 changes, set by `table-builder.inline_edit.batch_limit
 signed url in `inlineEdit` as `batchLimit` and `batchUrl`. An editor sends `nullable`, `false` for a checkbox, a toggle
 or an editor whose `rules()` hold `required`, so a renderer knows which cells it may empty.
 
+## The spreadsheet layout
+
+`spreadsheet()` renders the table as a grid of cells with a cell cursor, keyboard navigation, copy as TSV and paste into
+the editable cells. `stickyFirstColumn()` keeps the first column in view while scrolling sideways. `layoutToggle()`
+takes the layouts to offer, so a table can switch between the list and the spreadsheet:
+
+```php
+$table
+    ->layoutToggle(['table', 'spreadsheet'])
+    ->stickyFirstColumn();
+```
+
+`layoutToggle()` without layouts offers the list and the grid as before. The default layout is always on the toggle,
+and a layout in the query that is not on the toggle is ignored.
+
 ## The schema contract
 
 `TableBuilder::SCHEMA_VERSION` is emitted as `schemaVersion` in every payload. A renderer compares it against the
@@ -178,8 +193,9 @@ that can be ignored safely.
 
 ## Payload additions per version
 
-- 1.22 (schema 1.19): an editor sends `nullable`. `inlineEdit` carries `batchUrl`, the signed url of
-  `table.update-cells`, and `batchLimit`.
+- 1.22 (schema 1.19): tables take `spreadsheet()`, a third `layout`, and `stickyFirstColumn()`, sent as
+  `stickyFirstColumn`. `layoutToggle()` takes a list of layouts, sent as `layouts` (empty without a toggle). An editor
+  sends `nullable`. `inlineEdit` carries `batchUrl`, the signed url of `table.update-cells`, and `batchLimit`.
 - 1.21 (schema 1.18): columns take `editable`, sent as `editable` on every column (`null` without one). Rows carry
   `__editable`, the raw values of the cells they may edit, and the payload carries `inlineEdit` with the signed `url`
   of `table.update-cell`, or `null`.

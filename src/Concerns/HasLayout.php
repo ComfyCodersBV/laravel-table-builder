@@ -12,21 +12,30 @@ trait HasLayout
     public const LAYOUTS = [
         'table',
         'grid',
+        'spreadsheet',
+    ];
+
+    public const DEFAULT_TOGGLE_LAYOUTS = [
+        'table',
+        'grid',
     ];
 
     protected string $layout = 'table';
 
     protected bool $layoutToggle = false;
 
+    /**
+     * @var array<int, string>
+     */
+    protected array $toggleLayouts = self::DEFAULT_TOGGLE_LAYOUTS;
+
     protected ?string $gridBelow = null;
+
+    protected bool $stickyFirstColumn = false;
 
     public function layout(string $layout): self
     {
-        if (! in_array($layout, self::LAYOUTS, true)) {
-            throw new InvalidArgumentException('The table layout must be one of: '.implode(', ', self::LAYOUTS).'.');
-        }
-
-        $this->layout = $layout;
+        $this->layout = self::knownLayout($layout);
 
         return $this;
     }
@@ -36,9 +45,38 @@ trait HasLayout
         return $this->layout('grid');
     }
 
-    public function layoutToggle(bool $enabled = true): self
+    public function spreadsheet(): self
     {
-        $this->layoutToggle = $enabled;
+        return $this->layout('spreadsheet');
+    }
+
+    /**
+     * @param  bool|array<int, string>  $layouts
+     */
+    public function layoutToggle(bool|array $layouts = true): self
+    {
+        if (is_bool($layouts)) {
+            $this->layoutToggle = $layouts;
+            $this->toggleLayouts = self::DEFAULT_TOGGLE_LAYOUTS;
+
+            return $this;
+        }
+
+        $layouts = array_values(array_unique(array_map(self::knownLayout(...), $layouts)));
+
+        if (count($layouts) < 2) {
+            throw new InvalidArgumentException('The layout toggle needs at least two layouts.');
+        }
+
+        $this->layoutToggle = true;
+        $this->toggleLayouts = $layouts;
+
+        return $this;
+    }
+
+    public function stickyFirstColumn(bool $enabled = true): self
+    {
+        $this->stickyFirstColumn = $enabled;
 
         return $this;
     }
@@ -65,6 +103,21 @@ trait HasLayout
         return $this->layoutToggle;
     }
 
+    /**
+     * @return array<int, string>
+     */
+    public function getToggleLayouts(): array
+    {
+        if (in_array($this->layout, $this->toggleLayouts, true)) {
+            return $this->toggleLayouts;
+        }
+
+        return [
+            $this->layout,
+            ...$this->toggleLayouts,
+        ];
+    }
+
     public function currentLayout(): string
     {
         if (! $this->layoutToggle) {
@@ -73,11 +126,11 @@ trait HasLayout
 
         $requested = $this->query('layout');
 
-        return is_string($requested) && in_array($requested, self::LAYOUTS, true) ? $requested : $this->layout;
+        return is_string($requested) && in_array($requested, $this->getToggleLayouts(), true) ? $requested : $this->layout;
     }
 
     /**
-     * @return array{layout: string, defaultLayout: string, layoutToggle: bool, gridBelow: string|null}
+     * @return array{layout: string, defaultLayout: string, layoutToggle: bool, layouts: array<int, string>, gridBelow: string|null, stickyFirstColumn: bool}
      */
     protected function layoutPayload(): array
     {
@@ -85,7 +138,18 @@ trait HasLayout
             'layout' => $this->currentLayout(),
             'defaultLayout' => $this->layout,
             'layoutToggle' => $this->layoutToggle,
+            'layouts' => $this->layoutToggle ? $this->getToggleLayouts() : [],
             'gridBelow' => $this->gridBelow,
+            'stickyFirstColumn' => $this->stickyFirstColumn,
         ];
+    }
+
+    private static function knownLayout(string $layout): string
+    {
+        if (! in_array($layout, self::LAYOUTS, true)) {
+            throw new InvalidArgumentException('The table layout must be one of: '.implode(', ', self::LAYOUTS).'.');
+        }
+
+        return $layout;
     }
 }
