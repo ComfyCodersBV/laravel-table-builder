@@ -107,6 +107,10 @@ final class SearchSyntaxResolver
             return $option;
         }
 
+        if (is_callable($filter->validateUsing)) {
+            return $this->validated($filter, $value);
+        }
+
         if ($filter->options === [] && is_callable($filter->callback)) {
             return $value;
         }
@@ -121,6 +125,27 @@ final class SearchSyntaxResolver
                 self::closest($value, self::optionCandidates($filter)),
             ),
         ];
+    }
+
+    /**
+     * @return string|array{message: string}
+     */
+    private function validated(Filter $filter, string $value): string|array
+    {
+        $validate = $filter->validateUsing;
+        $result = $validate($value);
+
+        if ($result === true) {
+            return $value;
+        }
+
+        if (is_string($result) && $result !== '') {
+            return [
+                'message' => $result,
+            ];
+        }
+
+        return $this->invalid('invalid_value', $filter, $value);
     }
 
     private static function matchingOption(Filter $filter, string $value): ?string

@@ -65,6 +65,22 @@ $table->searchInput(key: 'phone', normalize: fn (string $term) => preg_replace('
 - A token with an unknown key or value, a number or date that does not parse is ignored. The rest still applies.
 - Tokens work next to the filter dropdowns: both apply. The dropdowns do not change.
 
+A `callbackFilter()` takes two hooks for the syntax. `validateUsing` gets a value that is not one of its options and
+returns `true` to accept it, a string as the notice, or `false` for a generic notice. `applyUsing` gets the query, the
+value and whether the token is negated, and replaces the callback for tokens. Without `applyUsing` a token calls the
+callback inside a nested `where`, or a `whereNot` when negated. A callback filter without options and without
+`validateUsing` accepts any value.
+
+```php
+$table->callbackFilter(
+    'company',
+    [],
+    fn ($query, string $value) => $query->where('company', 'like', "%{$value}%"),
+    validateUsing: fn (string $value): bool|string => preg_match('/^#\d+$/', $value) === 1 ? true : 'Use # and a number.',
+    applyUsing: fn ($query, string $value, bool $negated) => $query->where('id', $negated ? '!=' : '=', (int) ltrim($value, '#')),
+);
+```
+
 `parsedSearch()` returns the tokens, the free text and the notices of the current request, or `null`. On a
 `Collection` resource only the free text searches, as filters are not applied there either, and a Spatie
 `QueryBuilder` applies its own filters and search, so the package applies no tokens on it.

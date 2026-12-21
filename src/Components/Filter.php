@@ -31,6 +31,8 @@ class Filter implements Arrayable
         public bool $toggle = false,
         public ?string $defaultValue = null,
         public string|bool $searchKey = true,
+        public mixed $validateUsing = null,
+        public mixed $applyUsing = null,
     ) {}
 
     public function clone(): static

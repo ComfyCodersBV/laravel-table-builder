@@ -375,3 +375,70 @@ it('applies only the free text on a collection resource', function () {
 
     expect(array_column($table->toArray()['data'], 'name'))->toBe(['Chair']);
 });
+
+function callbackSearchTable(string $search): QueryBuilder
+{
+    $table = new QueryBuilder(Product::query(), powerSearchRequest($search));
+
+    return $table
+        ->column('name')
+        ->defaultSort('name')
+        ->withGlobalSearch(columns: ['name'], syntax: true)
+        ->callbackFilter('cheap', ['yes' => 'Yes'], fn (Builder $query): Builder => $query->where('price', '<', 20))
+        ->callbackFilter(
+            'product',
+            [],
+            fn (Builder $query, string $value): Builder => $query->where('name', $value),
+            validateUsing: fn (string $value): bool|string => preg_match('/^#\d+$/', $value) === 1 ? true : 'Use a # and a number.',
+            applyUsing: fn (Builder $query, string $value, bool $negated): Builder => $query->where('id', $negated ? '!=' : '=', (int) ltrim($value, '#')),
+        )
+        ->callbackFilter('code', [], fn (Builder $query, string $value): Builder => $query->where('sku', $value), validateUsing: fn (string $value): bool => str_contains($value, '-'));
+}
+
+it('applies callback tokens through the callback, negated with whereNot', function () {
+    expect(powerSearchNames(callbackSearchTable('cheap:yes')))->toBe(['Bench', 'Lamp'])
+        ->and(powerSearchNames(callbackSearchTable('-cheap:yes')))->toBe(['Chair', 'Table']);
+});
+
+it('validates and applies callback tokens with the hooks of the filter', function (string $search, array $names) {
+    expect(powerSearchNames(callbackSearchTable($search)))->toBe($names);
+})->with([
+    'single' => [
+        'product:#1',
+        ['Chair'],
+    ],
+    'list' => [
+        'product:#1,#2',
+        [
+            'Chair',
+            'Table',
+        ],
+    ],
+    'negated list' => [
+        '-product:#1,#2',
+        [
+            'Bench',
+            'Lamp',
+        ],
+    ],
+    'validated without apply' => [
+        'code:CCC-3',
+        ['Bench'],
+    ],
+]);
+
+it('ignores a callback token its validator refuses', function (string $search, string $message) {
+    $table = callbackSearchTable($search);
+
+    expect(powerSearchNames($table))->toHaveCount(4)
+        ->and($table->parsedSearch()->notices[0]['message'])->toBe($message);
+})->with([
+    'own message' => [
+        'product:chair',
+        'Use a # and a number.',
+    ],
+    'refused' => [
+        'code:CCC3',
+        '"CCC3" is not a valid value for Code.',
+    ],
+]);

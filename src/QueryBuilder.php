@@ -522,6 +522,13 @@ class QueryBuilder extends TableBuilder
     private function applyCallbackToken(ResolvedToken $token): void
     {
         $filter = $token->filter;
+
+        if (is_callable($filter->applyUsing)) {
+            $this->applyUsingToken($token);
+
+            return;
+        }
+
         $callback = $filter->callback;
 
         $matchesAnyValue = function (BaseQueryBuilder|EloquentBuilder $query) use ($filter, $callback, $token): void {
@@ -543,6 +550,23 @@ class QueryBuilder extends TableBuilder
         }
 
         $this->builder->where($matchesAnyValue);
+    }
+
+    private function applyUsingToken(ResolvedToken $token): void
+    {
+        $applyUsing = $token->filter->applyUsing;
+
+        $this->builder->where(function (BaseQueryBuilder|EloquentBuilder $query) use ($applyUsing, $token): void {
+            foreach ($token->stringValues() as $value) {
+                if ($token->negated) {
+                    $applyUsing($query, $value, true);
+
+                    continue;
+                }
+
+                $query->orWhere(fn (BaseQueryBuilder|EloquentBuilder $inner) => $applyUsing($inner, $value, false));
+            }
+        });
     }
 
     private function applyTokenValue(Filter $filter, string|NumberCondition|DateCondition $value): void

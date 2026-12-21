@@ -92,6 +92,8 @@ trait HasFilters
         array $presets = [],
         bool $pinned = false,
         string|bool $searchKey = true,
+        ?callable $validateUsing = null,
+        ?callable $applyUsing = null,
     ): self {
         $this->guardMultipleOptions($key, $options, $multiple);
 
@@ -112,6 +114,8 @@ trait HasFilters
             selectPresets: $selectPresets,
             pinned: $pinned,
             searchKey: $this->validSearchKey($key, $searchKey),
+            validateUsing: $validateUsing,
+            applyUsing: $applyUsing,
         ))->values();
 
         return $this;
