@@ -21,6 +21,21 @@ class UpdateCell
         int|string $id,
         mixed $value,
     ): mixed {
+        $prepared = $this->prepare($scope, $column, $keyName, $id, $value);
+
+        return $this->apply($scope, $column, $keyName, $id, $prepared);
+    }
+
+    /**
+     * @return array{row: mixed, value: mixed}
+     */
+    public function prepare(
+        EloquentBuilder|BaseQueryBuilder|SpatieQueryBuilder $scope,
+        Column $column,
+        string $keyName,
+        int|string $id,
+        mixed $value,
+    ): array {
         $row = $this->find($scope, $keyName, $id);
 
         if (is_null($row)) {
@@ -46,9 +61,25 @@ class UpdateCell
             ],
         )->validate();
 
-        $normalized = $editable->normalize($value);
+        return [
+            'row' => $row,
+            'value' => $editable->normalize($value),
+        ];
+    }
 
-        $this->save($scope, $column, $keyName, $id, $row, $normalized);
+    /**
+     * @param  array{row: mixed, value: mixed}  $prepared
+     */
+    public function apply(
+        EloquentBuilder|BaseQueryBuilder|SpatieQueryBuilder $scope,
+        Column $column,
+        string $keyName,
+        int|string $id,
+        array $prepared,
+    ): mixed {
+        $row = $prepared['row'];
+
+        $this->save($scope, $column, $keyName, $id, $row, $prepared['value']);
 
         $fresh = $this->find($scope, $keyName, $id);
 
@@ -57,7 +88,7 @@ class UpdateCell
         }
 
         if (! $row instanceof Model) {
-            data_set($row, $column->key, $normalized);
+            data_set($row, $column->key, $prepared['value']);
         }
 
         return $row;

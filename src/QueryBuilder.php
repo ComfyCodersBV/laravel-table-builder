@@ -19,6 +19,7 @@ use LogicException;
 use Spatie\QueryBuilder\QueryBuilder as SpatieQueryBuilder;
 use TranquilTools\TableBuilder\Actions\ReorderRows;
 use TranquilTools\TableBuilder\Actions\UpdateCell;
+use TranquilTools\TableBuilder\Actions\UpdateCells;
 use TranquilTools\TableBuilder\Components\Column;
 use TranquilTools\TableBuilder\Components\Filter;
 use TranquilTools\TableBuilder\Components\SearchInput;
@@ -617,26 +618,68 @@ class QueryBuilder extends TableBuilder
      */
     public function updateCell(int|string $id, string $column, mixed $value): array
     {
+        $editableColumn = $this->requireEditableColumn($column);
+
+        $row = app(UpdateCell::class)($this->editScope([$id]), $editableColumn, $this->rowKeyName(), $id, $value);
+
+        return $this->cellResult($editableColumn, $row);
+    }
+
+    /**
+     * @param  array<int, array{id: int|string, column: string, value: mixed}>  $changes
+     * @return array<int, array{id: int|string, column: string, value: mixed, display: mixed, editable: bool}>
+     */
+    public function updateCells(array $changes): array
+    {
+        $changes = array_values(array_map(fn (array $change): array => [
+            'id' => $change['id'],
+            'column' => $this->requireEditableColumn($change['column']),
+            'value' => $change['value'],
+        ], $changes));
+
+        $rows = app(UpdateCells::class)($this->editScope(array_column($changes, 'id')), $this->rowKeyName(), $changes);
+
+        return array_map(fn (array $change, mixed $row): array => [
+            'id' => $change['id'],
+            'column' => $change['column']->key,
+            ...$this->cellResult($change['column'], $row),
+        ], $changes, $rows);
+    }
+
+    private function requireEditableColumn(string $column): Column
+    {
         $editableColumn = $this->editableColumn($column);
 
         if (is_null($editableColumn)) {
             throw new InvalidArgumentException("The column [{$column}] is not editable.");
         }
 
-        $scope = $this->derivedQuery($this->unfilteredRequest([$id]), function () {
+        return $editableColumn;
+    }
+
+    /**
+     * @param  array<int, int|string>  $ids
+     */
+    private function editScope(array $ids): BaseQueryBuilder|EloquentBuilder|SpatieQueryBuilder
+    {
+        return $this->derivedQuery($this->unfilteredRequest($ids), function () {
             $this->applyEagerLoading();
         });
+    }
 
-        $row = app(UpdateCell::class)($scope, $editableColumn, $this->rowKeyName(), $id, $value);
-
+    /**
+     * @return array{value: mixed, display: mixed, editable: bool}
+     */
+    private function cellResult(Column $column, mixed $row): array
+    {
         $transformed = $this->transformItem($row);
 
         $editable = $transformed['__editable'] ?? [];
 
         return [
-            'value' => $editableColumn->getDataFromItem($row),
-            'display' => data_get($transformed, $column),
-            'editable' => array_key_exists($column, $editable),
+            'value' => $column->getDataFromItem($row),
+            'display' => data_get($transformed, $column->key),
+            'editable' => array_key_exists($column->key, $editable),
         ];
     }
 

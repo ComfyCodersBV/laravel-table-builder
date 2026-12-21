@@ -23,8 +23,8 @@ on purpose: one documentation site, one version stream, no duplication.
 |                            |                                                                                          |
 |----------------------------|------------------------------------------------------------------------------------------|
 | `src/`                     | `AbstractTable`, `TableBuilder`, `QueryBuilder`, components, export, the `make:table` command |
-| `src/Http/`, `routes/`     | the signed `table.bulk-action`, `table.reorder`, `table.update-cell` and `table.export` endpoints |
-| `config/table-builder.php` | per page defaults, route middleware, signature lifetime, display timezone, export options |
+| `src/Http/`, `routes/`     | the signed `table.bulk-action`, `table.reorder`, `table.update-cell`, `table.update-cells` and `table.export` endpoints |
+| `config/table-builder.php` | per page defaults, route middleware, signature lifetime, display timezone, export options, the batch limit of `table.update-cells` |
 | `resources/lang/`          | texts the payload carries, such as the search label and date presets                      |
 
 The boundary rule: **what produces the payload belongs here, what renders it belongs in a renderer.**
@@ -156,6 +156,20 @@ for a column that is not in `$fillable`: declaring the column editable is the pe
 each cell it may edit in `__editable`, also when the column renders it with `as`, so do not make a column editable whose
 raw value the user may not see.
 
+### Editing many cells at once
+
+The signed `table.update-cells` endpoint takes `changes`, a list of `{id, column, value}`, for a paste over a range of
+cells. Every cell gets the same checks as `table.update-cell`. A column that `authorizeEdit()` refuses answers 403 and a
+column that is not editable 404, for the whole batch. Every cell is validated before anything is stored: a value that
+does not fit, a row `can()` refuses or a row outside the query answers 422 with the message under `changes.{index}.value`,
+and nothing is saved. The saves then run in one database transaction, so a save that throws rolls back the cells stored
+before it. A `saveUsing()` callback that writes outside that database connection is not rolled back. A JSON request gets
+`updated` and `cells`, a list of `id`, `column`, `value`, `display` and `editable` in the order of the changes.
+
+A batch holds at most 500 changes, set by `table-builder.inline_edit.batch_limit`. The payload sends the limit and the
+signed url in `inlineEdit` as `batchLimit` and `batchUrl`. An editor sends `nullable`, `false` for a checkbox, a toggle
+or an editor whose `rules()` hold `required`, so a renderer knows which cells it may empty.
+
 ## The schema contract
 
 `TableBuilder::SCHEMA_VERSION` is emitted as `schemaVersion` in every payload. A renderer compares it against the
@@ -164,6 +178,8 @@ that can be ignored safely.
 
 ## Payload additions per version
 
+- 1.22 (schema 1.19): an editor sends `nullable`. `inlineEdit` carries `batchUrl`, the signed url of
+  `table.update-cells`, and `batchLimit`.
 - 1.21 (schema 1.18): columns take `editable`, sent as `editable` on every column (`null` without one). Rows carry
   `__editable`, the raw values of the cells they may edit, and the payload carries `inlineEdit` with the signed `url`
   of `table.update-cell`, or `null`.

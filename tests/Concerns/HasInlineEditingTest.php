@@ -107,3 +107,29 @@ it('offers no editing on a collection table', function () {
 it('requires saveUsing for an editable column on a relationship', function () {
     TableBuilder::for(Product::query())->column('category.name', editable: Editable::text());
 })->throws(InvalidArgumentException::class);
+
+it('tells the renderer whether an editor may be emptied', function (Editable $editable, bool $nullable) {
+    expect($editable->toArray()['nullable'])->toBe($nullable);
+})->with([
+    'text' => [
+        Editable::text(),
+        true,
+    ],
+    'required text' => [
+        Editable::text()->rules([
+            'required',
+            'max:10',
+        ]),
+        false,
+    ],
+    'required in a piped rule' => [
+        Editable::number()->rules([
+            'required|min:1',
+        ]),
+        false,
+    ],
+    'toggle' => [
+        Editable::toggle(),
+        false,
+    ],
+]);
