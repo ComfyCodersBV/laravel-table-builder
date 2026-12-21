@@ -4,6 +4,7 @@ All notable changes to `laravel-table-builder` will be documented in this file.
 
 ## 1.23.0 - 2026-12-21
 * New `numberFilter(key, label, column, defaultValue, pinned)` filters a numeric column on `min..max`, with either end optional, or on a single number. Decimals take a dot, and a bound that is not a number is ignored. The payload sends it with `type: 'number'`.
+* New `Search\SearchSyntax` splits a search term into `key:value` tokens and free text: `key:a,b` lists values, `-key:value` negates, double quotes keep spaces and commas in a value, and a quoted term, a time like `10:30` or a lone `-word` stays free text. `Search\NumberCondition` reads `42`, `=42`, `>`, `>=`, `<`, `<=` and `a..b`, and `Search\DateCondition` reads an ISO date, `today` and `yesterday` in a given timezone, with the same operators and ranges.
 
 ## 1.22.0 - 2026-12-21
 * New layout `spreadsheet`, set with `spreadsheet()` or `layout('spreadsheet')`, for a renderer that shows the table as a grid of cells to navigate, copy and paste. New `stickyFirstColumn()`, sent as `stickyFirstColumn` after `gridBelow`, keeps the first column in view.
