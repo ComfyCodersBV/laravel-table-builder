@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Illuminate\Routing\Middleware\ValidateSignature;
 use Illuminate\Support\Facades\Route;
 use TranquilTools\TableBuilder\Http\Controllers\TableBulkActionController;
+use TranquilTools\TableBuilder\Http\Controllers\TableCellUpdateController;
 use TranquilTools\TableBuilder\Http\Controllers\TableExportController;
 use TranquilTools\TableBuilder\Http\Controllers\TableReorderController;
 use TranquilTools\TableBuilder\Http\Middleware\ValidateExportSignature;
@@ -17,6 +18,10 @@ Route::middleware(config('table-builder.routes.middleware', []))->group(function
     Route::post('/table/reorder', TableReorderController::class)
         ->middleware(ValidateSignature::class)
         ->name('table.reorder');
+
+    Route::post('/table/update-cell', TableCellUpdateController::class)
+        ->middleware(ValidateSignature::class)
+        ->name('table.update-cell');
 
     Route::get('/table/export', TableExportController::class)
         ->middleware(ValidateExportSignature::class)
