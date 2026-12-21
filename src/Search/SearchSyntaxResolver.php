@@ -227,7 +227,7 @@ final class SearchSyntaxResolver
     /**
      * @param  list<string>  $candidates
      */
-    public static function closest(string $needle, array $candidates): ?string
+    private static function closest(string $needle, array $candidates): ?string
     {
         $needle = mb_strtolower($needle);
         $threshold = max(1, intdiv(mb_strlen($needle), 3));

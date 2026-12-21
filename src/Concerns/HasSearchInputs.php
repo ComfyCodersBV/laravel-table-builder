@@ -26,6 +26,10 @@ trait HasSearchInputs
 
     protected string $searchPlacement = 'inline';
 
+    private ?string $resolvedSearchKey = null;
+
+    private ?ParsedSearch $resolvedSearch = null;
+
     protected static string $defaultSearchPlacement = 'inline';
 
     private static function normalizeSearchColumnsWithMethod(array $keys): array
@@ -149,7 +153,15 @@ trait HasSearchInputs
             return null;
         }
 
-        return (new SearchSyntaxResolver($this->filters))->resolve((string) $searchInput->value);
+        $term = (string) $searchInput->value;
+        $cacheKey = sprintf('%d:%s', count($this->filters), $term);
+
+        if ($this->resolvedSearchKey !== $cacheKey || is_null($this->resolvedSearch)) {
+            $this->resolvedSearch = (new SearchSyntaxResolver($this->filters))->resolve($term);
+            $this->resolvedSearchKey = $cacheKey;
+        }
+
+        return $this->resolvedSearch;
     }
 
     /**
