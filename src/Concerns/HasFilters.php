@@ -165,6 +165,26 @@ trait HasFilters
         ));
     }
 
+    public function numberFilter(
+        string $key,
+        ?string $label = null,
+        ?string $column = null,
+        ?string $defaultValue = null,
+        bool $pinned = false,
+    ): self {
+        return $this->pushFilter(new Filter(
+            key: $key,
+            label: $label ?: Str::headline($key),
+            options: [],
+            value: $defaultValue,
+            noFilterOption: false,
+            noFilterOptionLabel: '-',
+            type: 'number',
+            column: $column,
+            pinned: $pinned,
+        ));
+    }
+
     /**
      * @param  array<int|string, string|Closure|DateRangePreset>  $presets
      */

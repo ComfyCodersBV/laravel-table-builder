@@ -105,6 +105,41 @@ class Filter implements Arrayable
         ];
     }
 
+    /**
+     * @return array{from: int|float|null, to: int|float|null}
+     */
+    public function numberRange(): array
+    {
+        $value = (string) $this->value;
+
+        if (! str_contains($value, '..')) {
+            $number = self::validNumber($value);
+
+            return [
+                'from' => $number,
+                'to' => $number,
+            ];
+        }
+
+        $parts = explode('..', $value, 2);
+
+        return [
+            'from' => self::validNumber($parts[0]),
+            'to' => self::validNumber($parts[1]),
+        ];
+    }
+
+    public static function validNumber(string $value): int|float|null
+    {
+        $value = trim($value);
+
+        if ($value === '' || ! is_numeric($value)) {
+            return null;
+        }
+
+        return $value + 0;
+    }
+
     public function preset(): ?DateRangePreset
     {
         return $this->presets[(string) $this->value] ?? null;

@@ -127,6 +127,18 @@ $table->toggleFilter('scope', [
 The payload sends it like a select filter, without the "no filter" option, plus `toggle: true` after `pinned` and
 `defaultValue`, the default option key as a string, after `toggle`. Other filters send no `toggle` or `defaultValue` key.
 
+## Number filters
+
+`numberFilter()` filters a numeric column on a range. Its value is `min..max` with either end optional, such as
+`filter[logins]=10..50`, `10..` or `..50`, or a single number for an exact match. Decimals take a dot. A bound that is
+not a number is ignored. `column` names the column when it differs from the key.
+
+```php
+$table->numberFilter('logins', 'Logins', column: 'login_count');
+```
+
+The payload sends it with `type: 'number'`, without options.
+
 ## Editing a cell in place
 
 A column takes `editable`, an editor the renderer shows in the cell. The signed `table.update-cell` endpoint validates

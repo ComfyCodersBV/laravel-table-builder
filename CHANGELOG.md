@@ -2,6 +2,9 @@
 
 All notable changes to `laravel-table-builder` will be documented in this file.
 
+## 1.23.0 - 2026-12-21
+* New `numberFilter(key, label, column, defaultValue, pinned)` filters a numeric column on `min..max`, with either end optional, or on a single number. Decimals take a dot, and a bound that is not a number is ignored. The payload sends it with `type: 'number'`.
+
 ## 1.22.0 - 2026-12-21
 * New layout `spreadsheet`, set with `spreadsheet()` or `layout('spreadsheet')`, for a renderer that shows the table as a grid of cells to navigate, copy and paste. New `stickyFirstColumn()`, sent as `stickyFirstColumn` after `gridBelow`, keeps the first column in view.
 * `layoutToggle()` takes a list of layouts, such as `layoutToggle(['table', 'spreadsheet'])`, with at least two known layouts, otherwise it throws an `InvalidArgumentException`. `layoutToggle()` with `true` still offers `table` and `grid`. The payload carries `layouts` after `layoutToggle`, the layouts of the toggle with the default layout always among them, or an empty list without a toggle. A layout in the query that is not on the toggle is ignored.

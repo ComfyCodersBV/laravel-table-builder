@@ -238,6 +238,12 @@ class QueryBuilder extends TableBuilder
                 return;
             }
 
+            if ($filter->type === 'number') {
+                $this->applyNumberFilter($filter);
+
+                return;
+            }
+
             $isTextFilter = $filter->type === 'text';
 
             $this->ignoreCase($isTextFilter);
@@ -283,6 +289,21 @@ class QueryBuilder extends TableBuilder
                 fn (EloquentBuilder $relation) => $relation->whereIn($relation->qualifyColumn(Str::afterLast($filter->key, '.')), $values),
             );
         });
+    }
+
+    private function applyNumberFilter(Filter $filter): void
+    {
+        $column = $this->qualifiedColumn($filter->column ?: $filter->key);
+
+        ['from' => $from, 'to' => $to] = $filter->numberRange();
+
+        if (! is_null($from)) {
+            $this->builder->where($column, '>=', $from);
+        }
+
+        if (! is_null($to)) {
+            $this->builder->where($column, '<=', $to);
+        }
     }
 
     private function applyDateFilter(Filter $filter): void
