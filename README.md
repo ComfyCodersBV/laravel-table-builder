@@ -247,6 +247,10 @@ that can be ignored safely.
 
 ## Payload additions per version
 
+- 1.23 (schema 1.20): `numberFilter()`, sent as a filter with `type: 'number'`. The payload carries `searchSyntax`
+  after `searchPlacement`: `null` without `withGlobalSearch(syntax: true)`, otherwise `keys`, a list of `key`, `label`,
+  `type` (`select`, `toggle`, `text`, `number` or `date`) and `options` (`value` and `label`) per searchable filter, and
+  `notices`, a list of `token` and `message` per ignored token of the current search.
 - 1.22 (schema 1.19): tables take `spreadsheet()`, a third `layout`, and `stickyFirstColumn()`, sent as
   `stickyFirstColumn`. `layoutToggle()` takes a list of layouts, sent as `layouts` (empty without a toggle). An editor
   sends `nullable`. `inlineEdit` carries `batchUrl`, the signed url of `table.update-cells`, and `batchLimit`.

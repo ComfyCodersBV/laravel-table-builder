@@ -442,3 +442,56 @@ it('ignores a callback token its validator refuses', function (string $search, s
         '"CCC3" is not a valid value for Code.',
     ],
 ]);
+
+it('sends the searchable keys and the notices in the payload', function () {
+    $payload = callbackSearchTable('cheap:no')->toArray();
+
+    expect($payload['schemaVersion'])->toBe('1.20')
+        ->and($payload['searchSyntax'])->toBe([
+            'keys' => [
+                [
+                    'key' => 'cheap',
+                    'label' => 'Cheap',
+                    'type' => 'select',
+                    'options' => [
+                        [
+                            'value' => 'yes',
+                            'label' => 'Yes',
+                        ],
+                    ],
+                ],
+                [
+                    'key' => 'product',
+                    'label' => 'Product',
+                    'type' => 'text',
+                    'options' => [],
+                ],
+                [
+                    'key' => 'code',
+                    'label' => 'Code',
+                    'type' => 'text',
+                    'options' => [],
+                ],
+            ],
+            'notices' => [
+                [
+                    'token' => 'cheap:no',
+                    'message' => 'Unknown value "no" for Cheap.',
+                ],
+            ],
+        ]);
+});
+
+it('sends the type of every searchable filter and no syntax without the opt in', function () {
+    $payload = powerSearchTable('')->toArray();
+
+    expect(array_column($payload['searchSyntax']['keys'], 'type', 'key'))->toBe([
+        'category' => 'select',
+        'group' => 'select',
+        'sku' => 'text',
+        'price' => 'number',
+        'released' => 'date',
+        'active' => 'toggle',
+    ])->and($payload['searchSyntax']['notices'])->toBe([])
+        ->and(powerSearchTable('', syntax: false)->toArray()['searchSyntax'])->toBeNull();
+});
