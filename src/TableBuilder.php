@@ -524,9 +524,9 @@ class TableBuilder implements Arrayable, JsonSerializable
         }
 
         $this->searchInputs()->filter->value->each(function ($searchInput) {
-            $term = strtolower((string) $searchInput->normalizedValue());
+            $term = strtolower($this->searchTerm($searchInput));
 
-            if (! is_null($searchInput->normalize) && trim($term) === '') {
+            if ($searchInput->skipsTerm($term)) {
                 return;
             }
 

@@ -30,11 +30,21 @@ class Filter implements Arrayable
         public bool $pinned = false,
         public bool $toggle = false,
         public ?string $defaultValue = null,
+        public string|bool $searchKey = true,
     ) {}
 
     public function clone(): static
     {
         return clone $this;
+    }
+
+    public function syntaxKey(): ?string
+    {
+        if ($this->searchKey === false) {
+            return null;
+        }
+
+        return $this->searchKey === true ? $this->key : $this->searchKey;
     }
 
     public function hasValue(): bool

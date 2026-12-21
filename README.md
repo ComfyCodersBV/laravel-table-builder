@@ -45,6 +45,30 @@ $table->withGlobalSearch(columns: ['phone', 'name'], normalize: fn (string $term
 $table->searchInput(key: 'phone', normalize: fn (string $term) => preg_replace('/\D/', '', $term));
 ```
 
+## Power search
+
+`withGlobalSearch(columns: [...], syntax: true)` reads `key:value` tokens in the global search, such as
+`status:blocked country:nl,be -admin:yes logins:>2000 joined:>=2026-01-01 john`. Without `syntax: true` nothing changes.
+
+- `key:a,b` matches either value, `-key:value` excludes, `key:"two words"` quotes a value with spaces or commas.
+- Tokens combine with AND, also the same key twice. The text left over goes to the normal global search over the columns,
+  through `normalize` when it is set. A quoted term such as `"status:open"` stays text.
+- A key is the `searchKey` of a filter, by default its key. Every filter builder takes `searchKey`: a string to rename
+  it, `false` to leave the filter out. A key holds letters, digits, underscores and dots and starts with a letter or an
+  underscore, otherwise the builder throws an `InvalidArgumentException`. Other columns can never be searched this way.
+- A select, toggle or callback filter matches an option key or label, case-insensitive. A text filter matches like the
+  filter itself. A number filter reads `42`, `=42`, `>`, `>=`, `<`, `<=` and `a..b`. A date or date range filter reads
+  an ISO date, `today` and `yesterday` in the timezone of the filter, with the same operators and ranges.
+- An excluded select, text, number or date token also keeps the rows where the column is `NULL`, so `-status:active`
+  keeps rows without a status. A relation key excludes the rows that have a matching related row. A toggle or callback
+  filter is excluded with `whereNot` around its callback.
+- A token with an unknown key or value, a number or date that does not parse is ignored. The rest still applies.
+- Tokens work next to the filter dropdowns: both apply. The dropdowns do not change.
+
+`parsedSearch()` returns the tokens, the free text and the notices of the current request, or `null`. On a
+`Collection` resource only the free text searches, as filters are not applied there either, and a Spatie
+`QueryBuilder` applies its own filters and search, so the package applies no tokens on it.
+
 ## Linking a cell
 
 A column takes a `url` callable that receives the row and returns the url its cell links to, or `null` for no link on

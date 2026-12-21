@@ -11,6 +11,7 @@ use InvalidArgumentException;
 use TranquilTools\TableBuilder\Components\DateRangePreset;
 use TranquilTools\TableBuilder\Components\Filter;
 use TranquilTools\TableBuilder\Components\SelectFilterPreset;
+use TranquilTools\TableBuilder\Search\SearchSyntax;
 
 trait HasFilters
 {
@@ -27,6 +28,7 @@ trait HasFilters
         bool $multiple = false,
         array $presets = [],
         bool $pinned = false,
+        string|bool $searchKey = true,
     ): self {
         $this->guardMultipleOptions($key, $options, $multiple);
 
@@ -45,6 +47,7 @@ trait HasFilters
             multiple: $multiple,
             selectPresets: $selectPresets,
             pinned: $pinned,
+            searchKey: $this->validSearchKey($key, $searchKey),
         ))->values();
 
         return $this;
@@ -55,6 +58,7 @@ trait HasFilters
         ?string $label = null,
         ?string $defaultValue = null,
         bool $pinned = false,
+        string|bool $searchKey = true,
     ): self {
         $this->filters = $this->filters->reject(function (Filter $filter) use ($key) {
             return $filter->key === $key;
@@ -67,6 +71,7 @@ trait HasFilters
             noFilterOptionLabel: '-',
             type: 'text',
             pinned: $pinned,
+            searchKey: $this->validSearchKey($key, $searchKey),
         ))->values();
 
         return $this;
@@ -86,6 +91,7 @@ trait HasFilters
         bool $multiple = false,
         array $presets = [],
         bool $pinned = false,
+        string|bool $searchKey = true,
     ): self {
         $this->guardMultipleOptions($key, $options, $multiple);
 
@@ -105,6 +111,7 @@ trait HasFilters
             multiple: $multiple,
             selectPresets: $selectPresets,
             pinned: $pinned,
+            searchKey: $this->validSearchKey($key, $searchKey),
         ))->values();
 
         return $this;
@@ -116,6 +123,7 @@ trait HasFilters
         callable $callback,
         ?string $label = null,
         int|string|null $defaultValue = null,
+        string|bool $searchKey = true,
     ): self {
         if (count($options) < 2) {
             throw new InvalidArgumentException("The toggle filter [{$key}] needs at least two options.");
@@ -138,6 +146,7 @@ trait HasFilters
             callback: $callback,
             toggle: true,
             defaultValue: (string) $defaultValue,
+            searchKey: $this->validSearchKey($key, $searchKey),
         ));
     }
 
@@ -149,6 +158,7 @@ trait HasFilters
         ?string $timezone = null,
         ?bool $dateOnly = null,
         bool $pinned = false,
+        string|bool $searchKey = true,
     ): self {
         return $this->pushFilter(new Filter(
             key: $key,
@@ -162,6 +172,7 @@ trait HasFilters
             timezone: $timezone ?? $this->defaultDisplayTimezone(),
             dateOnly: $dateOnly,
             pinned: $pinned,
+            searchKey: $this->validSearchKey($key, $searchKey),
         ));
     }
 
@@ -171,6 +182,7 @@ trait HasFilters
         ?string $column = null,
         ?string $defaultValue = null,
         bool $pinned = false,
+        string|bool $searchKey = true,
     ): self {
         return $this->pushFilter(new Filter(
             key: $key,
@@ -182,6 +194,7 @@ trait HasFilters
             type: 'number',
             column: $column,
             pinned: $pinned,
+            searchKey: $this->validSearchKey($key, $searchKey),
         ));
     }
 
@@ -200,6 +213,7 @@ trait HasFilters
         ?string $defaultPreset = null,
         ?bool $dateOnly = null,
         bool $pinned = false,
+        string|bool $searchKey = true,
     ): self {
         $presets = DateRangePreset::normalize($presets);
 
@@ -221,6 +235,7 @@ trait HasFilters
             presets: $presets,
             dateOnly: $dateOnly,
             pinned: $pinned,
+            searchKey: $this->validSearchKey($key, $searchKey),
         ));
     }
 
@@ -235,6 +250,19 @@ trait HasFilters
                 throw new InvalidArgumentException("The option [{$value}] of the multiple [{$key}] filter contains a comma, which separates its values.");
             }
         }
+    }
+
+    private function validSearchKey(string $key, string|bool $searchKey): string|bool
+    {
+        if (! is_string($searchKey)) {
+            return $searchKey;
+        }
+
+        if (preg_match(SearchSyntax::KEY_PATTERN, $searchKey) !== 1) {
+            throw new InvalidArgumentException("The search key [{$searchKey}] of the [{$key}] filter may only hold letters, digits, underscores and dots, and must start with a letter or an underscore.");
+        }
+
+        return $searchKey;
     }
 
     private function defaultDateRange(?string $from, ?string $to): ?string

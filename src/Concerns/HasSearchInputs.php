@@ -10,6 +10,8 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 use TranquilTools\TableBuilder\Components\SearchInput;
+use TranquilTools\TableBuilder\Search\ParsedSearch;
+use TranquilTools\TableBuilder\Search\SearchSyntaxResolver;
 use TranquilTools\TableBuilder\Support\TableTranslations;
 use TranquilTools\TableBuilder\TableBuilder;
 
@@ -124,14 +126,40 @@ trait HasSearchInputs
         return $placement;
     }
 
-    public function withGlobalSearch(?string $label = null, array $columns = [], ?callable $normalize = null): self
+    public function withGlobalSearch(?string $label = null, array $columns = [], ?callable $normalize = null, bool $syntax = false): self
     {
-        return $this->searchInput(
+        $this->searchInput(
             key: TableBuilder::GLOBAL_SEARCH_KEY,
             label: $label ?: TableTranslations::get('search').'...',
             columns: $columns,
             normalize: $normalize,
         );
+
+        $this->searchInputs->firstWhere('key', TableBuilder::GLOBAL_SEARCH_KEY)->syntax = $syntax;
+
+        return $this;
+    }
+
+    public function parsedSearch(): ?ParsedSearch
+    {
+        $searchInput = $this->searchInputs(TableBuilder::GLOBAL_SEARCH_KEY);
+
+        if (! $searchInput instanceof SearchInput || ! $searchInput->syntax || blank($searchInput->value)) {
+            return null;
+        }
+
+        return (new SearchSyntaxResolver($this->filters))->resolve((string) $searchInput->value);
+    }
+
+    protected function searchTerm(SearchInput $searchInput): string
+    {
+        if (! $searchInput->syntax) {
+            return (string) $searchInput->normalizedValue();
+        }
+
+        $parsed = $this->parsedSearch();
+
+        return $searchInput->normalizeTerm(is_null($parsed) ? '' : $parsed->freeText);
     }
 
     public function withoutGlobalSearch(): self

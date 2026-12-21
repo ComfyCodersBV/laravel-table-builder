@@ -6,6 +6,8 @@ namespace TranquilTools\TableBuilder\Search;
 
 final class SearchSyntax
 {
+    public const KEY_PATTERN = '/^[a-z_][\w.]*$/i';
+
     private const TOKEN_PATTERN = '/^(-?)([a-z_][\w.]*):(.*)$/is';
 
     /**
