@@ -87,9 +87,9 @@ return [
 
     'spreadsheet' => [
         'label' => 'Rekenblad',
-        'saved' => ':count cellen opgeslagen.',
-        'copied' => ':count cellen gekopieerd.',
-        'skipped' => ':count cellen zijn overgeslagen omdat ze niet gewijzigd kunnen worden.',
+        'saved' => 'Cellen opgeslagen: :count.',
+        'copied' => 'Cellen gekopieerd: :count.',
+        'skipped' => 'Overgeslagen omdat ze niet gewijzigd kunnen worden: :count.',
         'too_many' => 'Je kunt maximaal :limit cellen tegelijk wijzigen.',
         'failed' => 'Er is niets opgeslagen. Controleer de gemarkeerde cellen.',
     ],
