@@ -39,6 +39,7 @@ class Column implements Arrayable
         public array|string|null $headerClasses = null,
         public ?string $hideBelow = null,
         public ?Closure $url = null,
+        public ?Editable $editable = null,
     ) {
         $this->classes = self::cssClasses($classes);
         $this->headerClasses = self::cssClasses($headerClasses);
@@ -107,7 +108,13 @@ class Column implements Arrayable
             'alignment' => $this->alignment,
             'clickable' => $this->clickable,
             'boolean' => $this->boolean,
+            'editable' => $this->editable?->toArray(),
         ];
+    }
+
+    public function isEditable(): bool
+    {
+        return ! is_null($this->editable);
     }
 
     public function hasUrl(): bool
