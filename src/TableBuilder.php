@@ -59,7 +59,7 @@ class TableBuilder implements Arrayable, JsonSerializable
     use HasSelectionPresets;
     use HasTotals;
 
-    public const SCHEMA_VERSION = '1.19';
+    public const SCHEMA_VERSION = '1.20';
 
     const DEFAULT_NAME = 'default';
 
@@ -427,6 +427,7 @@ class TableBuilder implements Arrayable, JsonSerializable
             'filters' => $this->filters()->values(),
             'searchInputs' => $this->searchInputs()->map->toArray()->toArray(),
             'searchPlacement' => $this->searchPlacement,
+            'searchSyntax' => $this->searchSyntaxPayload(),
             'perPageOptions' => $this->perPageOptions,
             'defaultSort' => $this->defaultSort,
             'bulkActions' => $this->bulkActions,
@@ -524,9 +525,9 @@ class TableBuilder implements Arrayable, JsonSerializable
         }
 
         $this->searchInputs()->filter->value->each(function ($searchInput) {
-            $term = strtolower((string) $searchInput->normalizedValue());
+            $term = strtolower($this->searchTerm($searchInput));
 
-            if (! is_null($searchInput->normalize) && trim($term) === '') {
+            if ($searchInput->skipsTerm($term)) {
                 return;
             }
 

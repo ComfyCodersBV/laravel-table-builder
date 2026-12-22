@@ -9,7 +9,10 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
+use TranquilTools\TableBuilder\Components\Filter;
 use TranquilTools\TableBuilder\Components\SearchInput;
+use TranquilTools\TableBuilder\Search\ParsedSearch;
+use TranquilTools\TableBuilder\Search\SearchSyntaxResolver;
 use TranquilTools\TableBuilder\Support\TableTranslations;
 use TranquilTools\TableBuilder\TableBuilder;
 
@@ -22,6 +25,10 @@ trait HasSearchInputs
     public const SEARCH_PLACEMENTS = ['inline', 'above'];
 
     protected string $searchPlacement = 'inline';
+
+    private ?string $resolvedSearchKey = null;
+
+    private ?ParsedSearch $resolvedSearch = null;
 
     protected static string $defaultSearchPlacement = 'inline';
 
@@ -124,14 +131,110 @@ trait HasSearchInputs
         return $placement;
     }
 
-    public function withGlobalSearch(?string $label = null, array $columns = [], ?callable $normalize = null): self
+    public function withGlobalSearch(?string $label = null, array $columns = [], ?callable $normalize = null, bool $syntax = false): self
     {
-        return $this->searchInput(
+        $this->searchInput(
             key: TableBuilder::GLOBAL_SEARCH_KEY,
             label: $label ?: TableTranslations::get('search').'...',
             columns: $columns,
             normalize: $normalize,
         );
+
+        $this->searchInputs->firstWhere('key', TableBuilder::GLOBAL_SEARCH_KEY)->syntax = $syntax;
+
+        return $this;
+    }
+
+    public function parsedSearch(): ?ParsedSearch
+    {
+        $searchInput = $this->searchInputs(TableBuilder::GLOBAL_SEARCH_KEY);
+
+        if (! $searchInput instanceof SearchInput || ! $searchInput->syntax || blank($searchInput->value)) {
+            return null;
+        }
+
+        $term = (string) $searchInput->value;
+        $cacheKey = sprintf('%s|%s', $this->filters->map(fn (Filter $filter): int => spl_object_id($filter))->implode(','), $term);
+
+        if ($this->resolvedSearchKey !== $cacheKey || is_null($this->resolvedSearch)) {
+            $this->resolvedSearch = (new SearchSyntaxResolver($this->filters))->resolve($term);
+            $this->resolvedSearchKey = $cacheKey;
+        }
+
+        return $this->resolvedSearch;
+    }
+
+    /**
+     * @return array{keys: list<array{key: string, label: string, type: string, options: list<array{value: string, label: string}>}>, notices: list<array{token: string, message: string}>}|null
+     */
+    public function searchSyntaxPayload(): ?array
+    {
+        $searchInput = $this->searchInputs->firstWhere('key', TableBuilder::GLOBAL_SEARCH_KEY);
+
+        if (! $searchInput instanceof SearchInput || ! $searchInput->syntax) {
+            return null;
+        }
+
+        $keys = [];
+
+        foreach ((new SearchSyntaxResolver($this->filters))->filters() as $filter) {
+            $keys[] = [
+                'key' => (string) $filter->syntaxKey(),
+                'label' => $filter->label,
+                'type' => self::syntaxType($filter),
+                'options' => self::syntaxOptions($filter),
+            ];
+        }
+
+        return [
+            'keys' => $keys,
+            'notices' => $this->parsedSearch()->notices ?? [],
+        ];
+    }
+
+    private static function syntaxType(Filter $filter): string
+    {
+        if ($filter->isDateFilter()) {
+            return 'date';
+        }
+
+        if ($filter->toggle) {
+            return 'toggle';
+        }
+
+        if ($filter->type === 'select' && $filter->options === []) {
+            return 'text';
+        }
+
+        return $filter->type;
+    }
+
+    /**
+     * @return list<array{value: string, label: string}>
+     */
+    private static function syntaxOptions(Filter $filter): array
+    {
+        $options = [];
+
+        foreach ($filter->options as $value => $label) {
+            $options[] = [
+                'value' => (string) $value,
+                'label' => (string) $label,
+            ];
+        }
+
+        return $options;
+    }
+
+    protected function searchTerm(SearchInput $searchInput): string
+    {
+        if (! $searchInput->syntax) {
+            return (string) $searchInput->normalizedValue();
+        }
+
+        $parsed = $this->parsedSearch();
+
+        return $searchInput->normalizeTerm(is_null($parsed) ? '' : $parsed->freeText);
     }
 
     public function withoutGlobalSearch(): self

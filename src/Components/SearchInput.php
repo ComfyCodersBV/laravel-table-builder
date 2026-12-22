@@ -22,6 +22,7 @@ class SearchInput
         public string $label,
         public ?string $value = null,
         public ?Closure $normalize = null,
+        public bool $syntax = false,
     ) {}
 
     public function clone(): static
@@ -31,11 +32,25 @@ class SearchInput
 
     public function normalizedValue(): ?string
     {
-        if (is_null($this->value) || is_null($this->normalize)) {
-            return $this->value;
+        if (is_null($this->value)) {
+            return null;
         }
 
-        return (string) ($this->normalize)($this->value);
+        return $this->normalizeTerm($this->value);
+    }
+
+    public function normalizeTerm(string $term): string
+    {
+        if (is_null($this->normalize)) {
+            return $term;
+        }
+
+        return (string) ($this->normalize)($term);
+    }
+
+    public function skipsTerm(string $term): bool
+    {
+        return (! is_null($this->normalize) || $this->syntax) && trim($term) === '';
     }
 
     public function toArray(): array

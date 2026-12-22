@@ -39,6 +39,8 @@ return [
         'only' => 'Alleen',
         'only_option' => 'Alleen :label',
         'clear_all' => 'Alles wissen',
+        'min' => 'Min',
+        'max' => 'Max',
     ],
 
     'date_presets' => [
@@ -92,6 +94,23 @@ return [
         'skipped' => 'Overgeslagen omdat ze niet gewijzigd kunnen worden: :count.',
         'too_many' => 'Je kunt maximaal :limit cellen tegelijk wijzigen.',
         'failed' => 'Er is niets opgeslagen. Controleer de gemarkeerde cellen.',
+    ],
+
+    'search_syntax' => [
+        'help' => 'Zoeksyntax',
+        'open_help' => 'Toon de zoeksyntax',
+        'intro' => 'Typ een filter en een waarde om de resultaten te beperken, zoals:',
+        'exclude' => 'Sluit uit met een min',
+        'quote' => 'Zet waarden met spaties tussen aanhalingstekens',
+        'either' => 'Scheid waarden met een komma voor de een of de ander',
+        'value' => 'waarde',
+        'suggestions' => 'Suggesties',
+        'unknown_key' => 'Onbekend filter ":key".',
+        'unknown_value' => 'Onbekende waarde ":value" voor :label.',
+        'invalid_number' => '":value" is geen getal voor :label.',
+        'invalid_date' => '":value" is geen datum voor :label.',
+        'invalid_value' => '":value" is geen geldige waarde voor :label.',
+        'did_you_mean' => 'Bedoelde je ":suggestion"?',
     ],
 
     'pagination' => [

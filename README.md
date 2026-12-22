@@ -45,6 +45,46 @@ $table->withGlobalSearch(columns: ['phone', 'name'], normalize: fn (string $term
 $table->searchInput(key: 'phone', normalize: fn (string $term) => preg_replace('/\D/', '', $term));
 ```
 
+## Power search
+
+`withGlobalSearch(columns: [...], syntax: true)` reads `key:value` tokens in the global search, such as
+`status:blocked country:nl,be -admin:yes logins:>2000 joined:>=2026-01-01 john`. Without `syntax: true` nothing changes.
+
+- `key:a,b` matches either value, `-key:value` excludes, `key:"two words"` quotes a value with spaces or commas.
+- Tokens combine with AND, also the same key twice. The text left over goes to the normal global search over the columns,
+  through `normalize` when it is set. A quoted term such as `"status:open"` stays text.
+- A key is the `searchKey` of a filter, by default its key. Every filter builder takes `searchKey`: a string to rename
+  it, `false` to leave the filter out. A key holds letters, digits, underscores and dots and starts with a letter or an
+  underscore, otherwise the builder throws an `InvalidArgumentException`. Other columns can never be searched this way.
+- A select, toggle or callback filter matches an option key or label, case-insensitive. A text filter matches like the
+  filter itself. A number filter reads `42`, `=42`, `>`, `>=`, `<`, `<=` and `a..b`. A date or date range filter reads
+  an ISO date, `today` and `yesterday` in the timezone of the filter, with the same operators and ranges.
+- An excluded select, text, number or date token also keeps the rows where the column is `NULL`, so `-status:active`
+  keeps rows without a status. A relation key excludes the rows that have a matching related row. A toggle or callback
+  filter is excluded with `whereNot` around its callback.
+- A token with an unknown key or value, a number or date that does not parse is ignored. The rest still applies.
+- Tokens work next to the filter dropdowns: both apply. The dropdowns do not change.
+
+A `callbackFilter()` takes two hooks for the syntax. `validateUsing` gets a value that is not one of its options and
+returns `true` to accept it, a string as the notice, or `false` for a generic notice. `applyUsing` gets the query, the
+value and whether the token is negated, and replaces the callback for tokens. Without `applyUsing` a token calls the
+callback inside a nested `where`, or a `whereNot` when negated. A callback filter without options and without
+`validateUsing` accepts any value.
+
+```php
+$table->callbackFilter(
+    'company',
+    [],
+    fn ($query, string $value) => $query->where('company', 'like', "%{$value}%"),
+    validateUsing: fn (string $value): bool|string => preg_match('/^#\d+$/', $value) === 1 ? true : 'Use # and a number.',
+    applyUsing: fn ($query, string $value, bool $negated) => $query->where('id', $negated ? '!=' : '=', (int) ltrim($value, '#')),
+);
+```
+
+`parsedSearch()` returns the tokens, the free text and the notices of the current request, or `null`. On a
+`Collection` resource only the free text searches, as filters are not applied there either, and a Spatie
+`QueryBuilder` applies its own filters and search, so the package applies no tokens on it.
+
 ## Linking a cell
 
 A column takes a `url` callable that receives the row and returns the url its cell links to, or `null` for no link on
@@ -127,6 +167,18 @@ $table->toggleFilter('scope', [
 The payload sends it like a select filter, without the "no filter" option, plus `toggle: true` after `pinned` and
 `defaultValue`, the default option key as a string, after `toggle`. Other filters send no `toggle` or `defaultValue` key.
 
+## Number filters
+
+`numberFilter()` filters a numeric column on a range. Its value is `min..max` with either end optional, such as
+`filter[logins]=10..50`, `10..` or `..50`, or a single number for an exact match. Decimals take a dot. A bound that is
+not a number is ignored. `column` names the column when it differs from the key.
+
+```php
+$table->numberFilter('logins', 'Logins', column: 'login_count');
+```
+
+The payload sends it with `type: 'number'`, without options.
+
 ## Editing a cell in place
 
 A column takes `editable`, an editor the renderer shows in the cell. The signed `table.update-cell` endpoint validates
@@ -195,6 +247,10 @@ that can be ignored safely.
 
 ## Payload additions per version
 
+- 1.23 (schema 1.20): `numberFilter()`, sent as a filter with `type: 'number'`. The payload carries `searchSyntax`
+  after `searchPlacement`: `null` without `withGlobalSearch(syntax: true)`, otherwise `keys`, a list of `key`, `label`,
+  `type` (`select`, `toggle`, `text`, `number` or `date`) and `options` (`value` and `label`) per searchable filter, and
+  `notices`, a list of `token` and `message` per ignored token of the current search.
 - 1.22 (schema 1.19): tables take `spreadsheet()`, a third `layout`, and `stickyFirstColumn()`, sent as
   `stickyFirstColumn`. `layoutToggle()` takes a list of layouts, sent as `layouts` (empty without a toggle). An editor
   sends `nullable`. `inlineEdit` carries `batchUrl`, the signed url of `table.update-cells`, and `batchLimit`.

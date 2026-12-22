@@ -30,11 +30,23 @@ class Filter implements Arrayable
         public bool $pinned = false,
         public bool $toggle = false,
         public ?string $defaultValue = null,
+        public string|bool $searchKey = true,
+        public mixed $validateUsing = null,
+        public mixed $applyUsing = null,
     ) {}
 
     public function clone(): static
     {
         return clone $this;
+    }
+
+    public function syntaxKey(): ?string
+    {
+        if ($this->searchKey === false) {
+            return null;
+        }
+
+        return $this->searchKey === true ? $this->key : $this->searchKey;
     }
 
     public function hasValue(): bool
@@ -103,6 +115,41 @@ class Filter implements Arrayable
             'from' => self::validDate($parts[0]),
             'to' => self::validDate($parts[1] ?? null),
         ];
+    }
+
+    /**
+     * @return array{from: int|float|null, to: int|float|null}
+     */
+    public function numberRange(): array
+    {
+        $value = (string) $this->value;
+
+        if (! str_contains($value, '..')) {
+            $number = self::validNumber($value);
+
+            return [
+                'from' => $number,
+                'to' => $number,
+            ];
+        }
+
+        $parts = explode('..', $value, 2);
+
+        return [
+            'from' => self::validNumber($parts[0]),
+            'to' => self::validNumber($parts[1]),
+        ];
+    }
+
+    public static function validNumber(string $value): int|float|null
+    {
+        $value = trim($value);
+
+        if ($value === '' || ! is_numeric($value)) {
+            return null;
+        }
+
+        return $value + 0;
     }
 
     public function preset(): ?DateRangePreset

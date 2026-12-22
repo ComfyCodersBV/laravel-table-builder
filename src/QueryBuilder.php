@@ -24,6 +24,10 @@ use TranquilTools\TableBuilder\Components\Column;
 use TranquilTools\TableBuilder\Components\Filter;
 use TranquilTools\TableBuilder\Components\SearchInput;
 use TranquilTools\TableBuilder\Exceptions\PowerJoinsException;
+use TranquilTools\TableBuilder\Search\DateCondition;
+use TranquilTools\TableBuilder\Search\NumberCondition;
+use TranquilTools\TableBuilder\Search\ParsedSearch;
+use TranquilTools\TableBuilder\Search\ResolvedToken;
 
 class QueryBuilder extends TableBuilder
 {
@@ -238,6 +242,12 @@ class QueryBuilder extends TableBuilder
                 return;
             }
 
+            if ($filter->type === 'number') {
+                $this->applyNumberFilter($filter);
+
+                return;
+            }
+
             $isTextFilter = $filter->type === 'text';
 
             $this->ignoreCase($isTextFilter);
@@ -283,6 +293,21 @@ class QueryBuilder extends TableBuilder
                 fn (EloquentBuilder $relation) => $relation->whereIn($relation->qualifyColumn(Str::afterLast($filter->key, '.')), $values),
             );
         });
+    }
+
+    private function applyNumberFilter(Filter $filter): void
+    {
+        $column = $this->qualifiedColumn($filter->column ?: $filter->key);
+
+        ['from' => $from, 'to' => $to] = $filter->numberRange();
+
+        if (! is_null($from)) {
+            $this->builder->where($column, '>=', $from);
+        }
+
+        if (! is_null($to)) {
+            $this->builder->where($column, '<=', $to);
+        }
     }
 
     private function applyDateFilter(Filter $filter): void
@@ -425,14 +450,190 @@ class QueryBuilder extends TableBuilder
     private function applySearchInputs()
     {
         $this->searchInputs()->filter->value->each(function (SearchInput $searchInput) {
-            $term = $searchInput->normalizedValue();
+            if ($searchInput->syntax) {
+                $this->applySearchTokens($this->parsedSearch());
+            }
 
-            if (! is_null($searchInput->normalize) && trim((string) $term) === '') {
+            $term = $this->searchTerm($searchInput);
+
+            if ($searchInput->skipsTerm($term)) {
                 return;
             }
 
             $this->applyConstraint($searchInput->columns, $term);
         });
+    }
+
+    private function applySearchTokens(?ParsedSearch $search): void
+    {
+        if (is_null($search)) {
+            return;
+        }
+
+        $ignoreCaseSetting = $this->ignoreCase;
+        $parseTermsSetting = $this->parseTerms;
+
+        $this->parseTerms(false);
+
+        try {
+            foreach ($search->tokens as $token) {
+                $this->applySearchToken($token);
+            }
+        } finally {
+            $this->ignoreCase($ignoreCaseSetting);
+            $this->parseTerms($parseTermsSetting);
+        }
+    }
+
+    private function applySearchToken(ResolvedToken $token): void
+    {
+        if (is_callable($token->filter->callback)) {
+            $this->applyCallbackToken($token);
+
+            return;
+        }
+
+        $matchesAnyValue = function (BaseQueryBuilder|EloquentBuilder $query) use ($token): void {
+            foreach ($token->values as $value) {
+                $query->orWhere(fn (BaseQueryBuilder|EloquentBuilder $inner) => $this->onBuilder(
+                    $inner,
+                    fn () => $this->applyTokenValue($token->filter, $value),
+                ));
+            }
+        };
+
+        if (! $token->negated) {
+            $this->builder->where($matchesAnyValue);
+
+            return;
+        }
+
+        $column = $this->tokenColumn($token->filter);
+
+        $this->builder->where(function (BaseQueryBuilder|EloquentBuilder $query) use ($matchesAnyValue, $column): void {
+            $query->whereNot($matchesAnyValue);
+
+            if (! is_null($column)) {
+                $query->orWhereNull($column);
+            }
+        });
+    }
+
+    private function applyCallbackToken(ResolvedToken $token): void
+    {
+        $filter = $token->filter;
+
+        if (is_callable($filter->applyUsing)) {
+            $this->applyUsingToken($token);
+
+            return;
+        }
+
+        $callback = $filter->callback;
+
+        $matchesAnyValue = function (BaseQueryBuilder|EloquentBuilder $query) use ($filter, $callback, $token): void {
+            if ($filter->multiple) {
+                $callback($query, implode(',', $token->stringValues()), $token->stringValues());
+
+                return;
+            }
+
+            foreach ($token->stringValues() as $value) {
+                $query->orWhere(fn (BaseQueryBuilder|EloquentBuilder $inner) => $callback($inner, $value));
+            }
+        };
+
+        if ($token->negated) {
+            $this->builder->whereNot($matchesAnyValue);
+
+            return;
+        }
+
+        $this->builder->where($matchesAnyValue);
+    }
+
+    private function applyUsingToken(ResolvedToken $token): void
+    {
+        $applyUsing = $token->filter->applyUsing;
+
+        $this->builder->where(function (BaseQueryBuilder|EloquentBuilder $query) use ($applyUsing, $token): void {
+            foreach ($token->stringValues() as $value) {
+                if ($token->negated) {
+                    $applyUsing($query, $value, true);
+
+                    continue;
+                }
+
+                $query->orWhere(fn (BaseQueryBuilder|EloquentBuilder $inner) => $applyUsing($inner, $value, false));
+            }
+        });
+    }
+
+    private function applyTokenValue(Filter $filter, string|NumberCondition|DateCondition $value): void
+    {
+        if ($value instanceof NumberCondition) {
+            $this->applyNumberCondition($filter, $value);
+
+            return;
+        }
+
+        if ($value instanceof DateCondition) {
+            $range = $filter->clone();
+            $range->type = 'date_range';
+            $range->presets = [];
+            $range->value = $value->toFilterValue();
+
+            $this->applyDateFilter($range);
+
+            return;
+        }
+
+        $isTextFilter = $filter->type === 'text';
+
+        $this->ignoreCase($isTextFilter);
+
+        $this->applyConstraint(
+            [$filter->key => $isTextFilter ? SearchInput::WILDCARD : SearchInput::EXACT],
+            $value,
+        );
+    }
+
+    private function applyNumberCondition(Filter $filter, NumberCondition $condition): void
+    {
+        $column = $this->qualifiedColumn($filter->column ?: $filter->key);
+
+        if (! is_null($condition->from)) {
+            $this->builder->where($column, $condition->fromInclusive ? '>=' : '>', $condition->from);
+        }
+
+        if (! is_null($condition->to)) {
+            $this->builder->where($column, $condition->toInclusive ? '<=' : '<', $condition->to);
+        }
+    }
+
+    private function tokenColumn(Filter $filter): ?string
+    {
+        if ($filter->type === 'number' || $filter->isDateFilter()) {
+            return $this->qualifiedColumn($filter->column ?: $filter->key);
+        }
+
+        if ($this->builder instanceof EloquentBuilder && Str::contains($filter->key, '.')) {
+            return null;
+        }
+
+        return $this->qualifiedColumn($filter->key);
+    }
+
+    private function onBuilder(BaseQueryBuilder|EloquentBuilder $builder, callable $apply): void
+    {
+        $original = $this->builder;
+        $this->builder = $builder;
+
+        try {
+            $apply();
+        } finally {
+            $this->builder = $original;
+        }
     }
 
     private function applySortingAndEagerLoading(): void
