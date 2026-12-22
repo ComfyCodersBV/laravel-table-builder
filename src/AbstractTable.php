@@ -129,6 +129,15 @@ abstract class AbstractTable
         return $this->make()->updateCell($id, $column, $value);
     }
 
+    /**
+     * @param  array<int, array{id: int|string, column: string, value: mixed}>  $changes
+     * @return array<int, array{id: int|string, column: string, value: mixed, display: mixed, editable: bool}>
+     */
+    public function performCellUpdates(array $changes): array
+    {
+        return $this->make()->updateCells($changes);
+    }
+
     public function withBulkActionChoice(?string $choice): static
     {
         $this->bulkActionChoice = $choice;

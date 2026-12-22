@@ -8,6 +8,7 @@ use Illuminate\Support\Collection;
 use LogicException;
 use TranquilTools\TableBuilder\Components\Column;
 use TranquilTools\TableBuilder\Routing\SignedTableUrl;
+use TranquilTools\TableBuilder\Support\InlineEditLimits;
 
 trait HasInlineEditing
 {
@@ -37,7 +38,16 @@ trait HasInlineEditing
     }
 
     /**
-     * @return array{url: string}|null
+     * @param  array<int, array{id: int|string, column: string, value: mixed}>  $changes
+     * @return array<int, array{id: int|string, column: string, value: mixed, display: mixed, editable: bool}>
+     */
+    public function updateCells(array $changes): array
+    {
+        throw new LogicException('Cells can only be edited on a table that is built from a query.');
+    }
+
+    /**
+     * @return array{url: string, batchUrl: string|null, batchLimit: int}|null
      */
     protected function inlineEditPayload(): ?array
     {
@@ -45,8 +55,14 @@ trait HasInlineEditing
             return null;
         }
 
+        $parameters = $this->configurator->signedParameters();
+
         return [
-            'url' => SignedTableUrl::make('table.update-cell', $this->configurator::class, $this->configurator->signedParameters()),
+            'url' => SignedTableUrl::make('table.update-cell', $this->configurator::class, $parameters),
+            'batchUrl' => app('router')->has('table.update-cells')
+                ? SignedTableUrl::make('table.update-cells', $this->configurator::class, $parameters)
+                : null,
+            'batchLimit' => InlineEditLimits::batch(),
         ];
     }
 

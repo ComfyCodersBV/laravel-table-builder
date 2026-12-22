@@ -58,6 +58,7 @@ return [
         'toggle' => 'Weergave',
         'table' => 'Lijst',
         'grid' => 'Tegels',
+        'spreadsheet' => 'Rekenblad',
     ],
 
     'sort' => [
@@ -82,6 +83,15 @@ return [
         'error' => 'Er is iets misgegaan bij het opslaan van deze waarde.',
         'forbidden' => 'Je mag deze waarde niet wijzigen.',
         'not_found' => 'Deze rij bestaat niet meer of valt buiten bereik.',
+    ],
+
+    'spreadsheet' => [
+        'label' => 'Rekenblad',
+        'saved' => 'Cellen opgeslagen: :count.',
+        'copied' => 'Cellen gekopieerd: :count.',
+        'skipped' => 'Overgeslagen omdat ze niet gewijzigd kunnen worden: :count.',
+        'too_many' => 'Je kunt maximaal :limit cellen tegelijk wijzigen.',
+        'failed' => 'Er is niets opgeslagen. Controleer de gemarkeerde cellen.',
     ],
 
     'pagination' => [

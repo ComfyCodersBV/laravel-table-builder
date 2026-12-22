@@ -23,4 +23,8 @@ return [
         'decimal_separator' => null,
         'chunk_size' => 1000,
     ],
+
+    'inline_edit' => [
+        'batch_limit' => 500,
+    ],
 ];

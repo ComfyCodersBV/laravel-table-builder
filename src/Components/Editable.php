@@ -154,6 +154,18 @@ final class Editable implements Arrayable
         call_user_func($this->saveUsing, $row, $value);
     }
 
+    public function isNullable(): bool
+    {
+        if ($this->isBoolean()) {
+            return false;
+        }
+
+        return ! collect($this->rules)
+            ->filter(fn (mixed $rule): bool => is_string($rule))
+            ->flatMap(fn (string $rule): array => explode('|', $rule))
+            ->contains('required');
+    }
+
     public function isBoolean(): bool
     {
         return in_array($this->type, [
@@ -252,6 +264,7 @@ final class Editable implements Arrayable
             'max' => $this->max,
             'step' => $this->step,
             'placeholder' => $this->placeholder,
+            'nullable' => $this->isNullable(),
         ];
     }
 

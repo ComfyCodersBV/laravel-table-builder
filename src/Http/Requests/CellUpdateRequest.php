@@ -4,17 +4,19 @@ declare(strict_types=1);
 
 namespace TranquilTools\TableBuilder\Http\Requests;
 
-use Closure;
 use Illuminate\Foundation\Http\FormRequest;
+use TranquilTools\TableBuilder\Http\Requests\Concerns\ValidatesRowKeys;
 
 class CellUpdateRequest extends FormRequest
 {
+    use ValidatesRowKeys;
+
     public function rules(): array
     {
         return [
             'id' => [
                 'required',
-                $this->scalarRule(...),
+                $this->rowKeyRule(...),
             ],
             'column' => [
                 'required',
@@ -26,18 +28,9 @@ class CellUpdateRequest extends FormRequest
         ];
     }
 
-    private function scalarRule(string $attribute, mixed $value, Closure $fail): void
-    {
-        if (! is_int($value) && ! is_string($value)) {
-            $fail("The {$attribute} field must be a key.");
-        }
-    }
-
     public function rowId(): int|string
     {
-        $value = $this->input('id');
-
-        return is_int($value) ? $value : (string) $value;
+        return $this->normalizeRowKey($this->input('id'));
     }
 
     public function columnKey(): string
