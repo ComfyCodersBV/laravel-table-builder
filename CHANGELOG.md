@@ -2,6 +2,10 @@
 
 All notable changes to `laravel-table-builder` will be documented in this file.
 
+## 1.24.0 - 2026-12-22
+* The payload carries `hidesPaginationOnSinglePage` after `perPageOptions`, set with `TableBuilder::hidePaginationWhenResourceContainsOnePage()`. The setting never reached the renderer before, so it had no effect. It is `false` by default: from `tranquil-tools/laravel-vue-table-builder` 1.39 the pagination, with the total number of results, stays visible on a single page.
+* `SCHEMA_VERSION` is now `1.21`.
+
 ## 1.23.0 - 2026-12-21
 * New `numberFilter(key, label, column, defaultValue, pinned)` filters a numeric column on `min..max`, with either end optional, or on a single number. Decimals take a dot, and a bound that is not a number is ignored. The payload sends it with `type: 'number'`.
 * New `Search\SearchSyntax` splits a search term into `key:value` tokens and free text: `key:a,b` lists values, `-key:value` negates, double quotes keep spaces and commas in a value, and a quoted term, a time like `10:30` or a lone `-word` stays free text. `Search\NumberCondition` reads `42`, `=42`, `>`, `>=`, `<`, `<=` and `a..b`, and `Search\DateCondition` reads an ISO date, `today` and `yesterday` in a given timezone, with the same operators and ranges.

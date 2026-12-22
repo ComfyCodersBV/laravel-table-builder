@@ -239,3 +239,15 @@ it('loads the resource only once', function () {
 
     expect($table->loadResource())->toBe($table->loadResource());
 });
+
+it('tells the renderer whether a single page hides its pagination', function () {
+    expect(TableBuilder::for([])->toArray()['hidesPaginationOnSinglePage'])->toBeFalse();
+
+    TableBuilder::hidePaginationWhenResourceContainsOnePage();
+
+    try {
+        expect(TableBuilder::for([])->toArray()['hidesPaginationOnSinglePage'])->toBeTrue();
+    } finally {
+        TableBuilder::hidePaginationWhenResourceContainsOnePage(false);
+    }
+});
