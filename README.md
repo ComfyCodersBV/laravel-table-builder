@@ -247,6 +247,9 @@ that can be ignored safely.
 
 ## Payload additions per version
 
+- 1.24 (schema 1.21): the payload carries `hidesPaginationOnSinglePage` after `perPageOptions`, `true` after
+  `TableBuilder::hidePaginationWhenResourceContainsOnePage()`, so the renderer can hide the pagination when all results
+  fit on one page. It is `false` by default. `tranquil-tools/laravel-vue-table-builder` reads it from 1.39.
 - 1.23 (schema 1.20): `numberFilter()`, sent as a filter with `type: 'number'`. The payload carries `searchSyntax`
   after `searchPlacement`: `null` without `withGlobalSearch(syntax: true)`, otherwise `keys`, a list of `key`, `label`,
   `type` (`select`, `toggle`, `text`, `number` or `date`) and `options` (`value` and `label`) per searchable filter, and

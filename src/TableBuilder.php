@@ -59,7 +59,7 @@ class TableBuilder implements Arrayable, JsonSerializable
     use HasSelectionPresets;
     use HasTotals;
 
-    public const SCHEMA_VERSION = '1.20';
+    public const SCHEMA_VERSION = '1.21';
 
     const DEFAULT_NAME = 'default';
 
@@ -429,6 +429,7 @@ class TableBuilder implements Arrayable, JsonSerializable
             'searchPlacement' => $this->searchPlacement,
             'searchSyntax' => $this->searchSyntaxPayload(),
             'perPageOptions' => $this->perPageOptions,
+            'hidesPaginationOnSinglePage' => static::hidesPaginationWhenResourceContainsOnePage(),
             'defaultSort' => $this->defaultSort,
             'bulkActions' => $this->bulkActions,
             'bulkActionsAlwaysVisible' => $this->bulkActionsAlwaysVisible,

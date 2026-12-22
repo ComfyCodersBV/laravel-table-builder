@@ -446,7 +446,7 @@ it('ignores a callback token its validator refuses', function (string $search, s
 it('sends the searchable keys and the notices in the payload', function () {
     $payload = callbackSearchTable('cheap:no')->toArray();
 
-    expect($payload['schemaVersion'])->toBe('1.20')
+    expect($payload['schemaVersion'])->toBe('1.21')
         ->and($payload['searchSyntax'])->toBe([
             'keys' => [
                 [
