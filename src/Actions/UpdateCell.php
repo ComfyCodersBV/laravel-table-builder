@@ -8,6 +8,7 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query\Builder as BaseQueryBuilder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Validator;
 use Spatie\QueryBuilder\QueryBuilder as SpatieQueryBuilder;
 use TranquilTools\TableBuilder\Components\Column;
@@ -36,8 +37,14 @@ class UpdateCell
         int|string $id,
         mixed $value,
     ): array {
-        $row = $this->find($scope, $keyName, $id);
+        return $this->prepareRow($column, $this->find($scope, $keyName, $id), $value);
+    }
 
+    /**
+     * @return array{row: mixed, value: mixed}
+     */
+    public function prepareRow(Column $column, mixed $row, mixed $value): array
+    {
         if (is_null($row)) {
             abort(404);
         }
@@ -77,15 +84,45 @@ class UpdateCell
         int|string $id,
         array $prepared,
     ): mixed {
-        $row = $prepared['row'];
+        $this->store($scope, $column, $keyName, $id, $prepared);
 
-        $this->save($scope, $column, $keyName, $id, $row, $prepared['value']);
+        return $this->find($scope, $keyName, $id) ?? $this->storedRow($column, $prepared);
+    }
 
-        $fresh = $this->find($scope, $keyName, $id);
+    /**
+     * @param  array{row: mixed, value: mixed}  $prepared
+     */
+    public function store(
+        EloquentBuilder|BaseQueryBuilder|SpatieQueryBuilder $scope,
+        Column $column,
+        string $keyName,
+        int|string $id,
+        array $prepared,
+    ): void {
+        if ($column->editable->hasSaveCallback()) {
+            $column->editable->save($prepared['row'], $prepared['value']);
 
-        if (! is_null($fresh)) {
-            return $fresh;
+            return;
         }
+
+        if ($prepared['row'] instanceof Model) {
+            $prepared['row']->setAttribute($column->key, $prepared['value']);
+            $prepared['row']->save();
+
+            return;
+        }
+
+        $this->scoped($scope, $keyName, $id)->update([
+            $column->key => $prepared['value'],
+        ]);
+    }
+
+    /**
+     * @param  array{row: mixed, value: mixed}  $prepared
+     */
+    public function storedRow(Column $column, array $prepared): mixed
+    {
+        $row = $prepared['row'];
 
         if (! $row instanceof Model) {
             data_set($row, $column->key, $prepared['value']);
@@ -94,30 +131,18 @@ class UpdateCell
         return $row;
     }
 
-    private function save(
-        EloquentBuilder|BaseQueryBuilder|SpatieQueryBuilder $scope,
-        Column $column,
-        string $keyName,
-        int|string $id,
-        mixed $row,
-        mixed $value,
-    ): void {
-        if ($column->editable->hasSaveCallback()) {
-            $column->editable->save($row, $value);
+    /**
+     * @param  array<int, int|string>  $ids
+     * @return Collection<array-key, mixed>
+     */
+    public function findMany(EloquentBuilder|BaseQueryBuilder|SpatieQueryBuilder $scope, string $keyName, array $ids): Collection
+    {
+        $query = $this->unordered($scope);
 
-            return;
-        }
+        $column = $query instanceof EloquentBuilder ? $query->qualifyColumn($keyName) : $keyName;
 
-        if ($row instanceof Model) {
-            $row->setAttribute($column->key, $value);
-            $row->save();
-
-            return;
-        }
-
-        $this->scoped($scope, $keyName, $id)->update([
-            $column->key => $value,
-        ]);
+        return collect($query->whereIn($column, array_values(array_unique($ids)))->get())
+            ->keyBy(fn (mixed $row): string => (string) data_get($row, $keyName));
     }
 
     private function find(EloquentBuilder|BaseQueryBuilder|SpatieQueryBuilder $scope, string $keyName, int|string $id): mixed
@@ -127,12 +152,17 @@ class UpdateCell
 
     private function scoped(EloquentBuilder|BaseQueryBuilder|SpatieQueryBuilder $scope, string $keyName, int|string $id): EloquentBuilder|BaseQueryBuilder
     {
-        $query = ($scope instanceof SpatieQueryBuilder ? clone $scope->getEloquentBuilder() : clone $scope)->reorder();
+        $query = $this->unordered($scope);
 
         if ($query instanceof EloquentBuilder) {
             return $query->where($query->qualifyColumn($keyName), $id);
         }
 
         return $query->where($keyName, $id);
+    }
+
+    private function unordered(EloquentBuilder|BaseQueryBuilder|SpatieQueryBuilder $scope): EloquentBuilder|BaseQueryBuilder
+    {
+        return ($scope instanceof SpatieQueryBuilder ? clone $scope->getEloquentBuilder() : clone $scope)->reorder();
     }
 }

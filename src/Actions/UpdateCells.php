@@ -8,6 +8,7 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Query\Builder as BaseQueryBuilder;
+use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 use Spatie\QueryBuilder\QueryBuilder as SpatieQueryBuilder;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -31,37 +32,41 @@ class UpdateCells
         string $keyName,
         array $changes,
     ): array {
-        $prepared = $this->prepare($scope, $keyName, $changes);
+        $ids = array_column($changes, 'id');
 
-        return $this->connection($scope)->transaction(fn (): array => collect($changes)
-            ->map(fn (array $change, int $index): mixed => $this->updateCell->apply(
-                $scope,
-                $change['column'],
-                $keyName,
-                $change['id'],
-                $prepared[$index],
-            ))
-            ->all());
+        $prepared = $this->prepare($this->updateCell->findMany($scope, $keyName, $ids), $changes);
+
+        return $this->connection($scope)->transaction(function () use ($scope, $keyName, $changes, $prepared, $ids): array {
+            foreach ($changes as $index => $change) {
+                $this->updateCell->store($scope, $change['column'], $keyName, $change['id'], $prepared[$index]);
+            }
+
+            $fresh = $this->updateCell->findMany($scope, $keyName, $ids);
+
+            return collect($changes)
+                ->map(fn (array $change, int $index): mixed => $fresh->get((string) $change['id'])
+                    ?? $this->updateCell->storedRow($change['column'], $prepared[$index]))
+                ->all();
+        });
     }
 
     /**
+     * @param  Collection<array-key, mixed>  $rows
      * @param  array<int, array{column: Column, id: int|string, value: mixed}>  $changes
      * @return array<int, array{row: mixed, value: mixed}>
      *
      * @throws ValidationException
      */
-    private function prepare(EloquentBuilder|BaseQueryBuilder|SpatieQueryBuilder $scope, string $keyName, array $changes): array
+    private function prepare(Collection $rows, array $changes): array
     {
         $prepared = [];
         $errors = [];
 
         foreach ($changes as $index => $change) {
             try {
-                $prepared[$index] = $this->updateCell->prepare(
-                    $scope,
+                $prepared[$index] = $this->updateCell->prepareRow(
                     $change['column'],
-                    $keyName,
-                    $change['id'],
+                    $rows->get((string) $change['id']),
                     $change['value'],
                 );
             } catch (ValidationException $exception) {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
 use TranquilTools\TableBuilder\AbstractTable;
 use TranquilTools\TableBuilder\Components\Editable;
@@ -394,3 +395,46 @@ it('refuses to edit cells of a collection table', function (): void {
             ],
         ]);
 })->throws(LogicException::class);
+
+it('reads the rows of a batch with the same number of queries for any number of cells', function (): void {
+    $products = collect(range(1, 10))->map(fn (int $number): Product => Product::query()
+        ->create([
+            'name' => "Item {$number}",
+            'sku' => "S{$number}",
+        ]));
+
+    $selectsFor = function (int $count) use ($products): int {
+        $changes = $products
+            ->take($count)
+            ->flatMap(fn (Product $product): array => [
+                [
+                    'id' => $product->id,
+                    'column' => 'name',
+                    'value' => "N{$count}",
+                ],
+                [
+                    'id' => $product->id,
+                    'column' => 'price',
+                    'value' => $count,
+                ],
+            ])
+            ->values()
+            ->all();
+
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+
+        $this->postJson(cellsUpdateUrl(BatchEditProductsTable::class), [
+            'changes' => $changes,
+        ])->assertOk();
+
+        DB::disableQueryLog();
+
+        return collect(DB::getQueryLog())
+            ->filter(fn (array $query): bool => str_starts_with(strtolower($query['query']), 'select'))
+            ->count();
+    };
+
+    expect($selectsFor(1))->toBe($selectsFor(10))
+        ->and($products->last()->refresh()->price)->toBe(10);
+});

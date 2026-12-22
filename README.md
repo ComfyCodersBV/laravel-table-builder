@@ -166,10 +166,10 @@ and nothing is saved. The saves then run in one database transaction, so a save 
 before it. A `saveUsing()` callback that writes outside that database connection is not rolled back. A JSON request gets
 `updated` and `cells`, a list of `id`, `column`, `value`, `display` and `editable` in the order of the changes.
 
-A batch holds at most 500 changes, set by `table-builder.inline_edit.batch_limit`. Every change reads its row, saves
-it and reads it again, so a batch runs about three queries per cell: lower the limit for a table with an expensive
-query. The payload sends the limit and the
-signed url in `inlineEdit` as `batchLimit` and `batchUrl`. An editor sends `nullable`, `false` for a checkbox, a toggle
+A batch reads all its rows in one query on the query of the table before it validates, and once more after the saves
+for the new values, so the reads do not grow with the number of cells. Each cell is still saved on its own. A batch
+holds at most 500 changes, set by `table-builder.inline_edit.batch_limit`. The payload sends the limit and the signed
+url in `inlineEdit` as `batchLimit` and `batchUrl`. An editor sends `nullable`, `false` for a checkbox, a toggle
 or an editor whose `rules()` hold `required`, so a renderer knows which cells it may empty.
 
 ## The spreadsheet layout
