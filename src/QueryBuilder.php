@@ -18,6 +18,7 @@ use Kirschbaum\PowerJoins\EloquentJoins;
 use LogicException;
 use Spatie\QueryBuilder\QueryBuilder as SpatieQueryBuilder;
 use TranquilTools\TableBuilder\Actions\ReorderRows;
+use TranquilTools\TableBuilder\Actions\UpdateCell;
 use TranquilTools\TableBuilder\Components\Column;
 use TranquilTools\TableBuilder\Components\Filter;
 use TranquilTools\TableBuilder\Components\SearchInput;
@@ -604,6 +605,39 @@ class QueryBuilder extends TableBuilder
         }
 
         app(ReorderRows::class)($query, $this->reorderColumn, $this->reorderKeyName(), $id, $toId);
+    }
+
+    protected function supportsInlineEditing(): bool
+    {
+        return true;
+    }
+
+    /**
+     * @return array{value: mixed, display: mixed, editable: bool}
+     */
+    public function updateCell(int|string $id, string $column, mixed $value): array
+    {
+        $editableColumn = $this->editableColumn($column);
+
+        if (is_null($editableColumn)) {
+            throw new InvalidArgumentException("The column [{$column}] is not editable.");
+        }
+
+        $scope = $this->derivedQuery($this->unfilteredRequest([$id]), function () {
+            $this->applyEagerLoading();
+        });
+
+        $row = app(UpdateCell::class)($scope, $editableColumn, $this->rowKeyName(), $id, $value);
+
+        $transformed = $this->transformItem($row);
+
+        $editable = $transformed['__editable'] ?? [];
+
+        return [
+            'value' => $editableColumn->getDataFromItem($row),
+            'display' => data_get($transformed, $column),
+            'editable' => array_key_exists($column, $editable),
+        ];
     }
 
     public function rowKeyName(): string

@@ -27,6 +27,7 @@ use TranquilTools\TableBuilder\Concerns\HasDensity;
 use TranquilTools\TableBuilder\Concerns\HasEmptyState;
 use TranquilTools\TableBuilder\Concerns\HasExport;
 use TranquilTools\TableBuilder\Concerns\HasFilters;
+use TranquilTools\TableBuilder\Concerns\HasInlineEditing;
 use TranquilTools\TableBuilder\Concerns\HasLayout;
 use TranquilTools\TableBuilder\Concerns\HasPolling;
 use TranquilTools\TableBuilder\Concerns\HasReordering;
@@ -47,6 +48,7 @@ class TableBuilder implements Arrayable, JsonSerializable
     use HasEmptyState;
     use HasExport;
     use HasFilters;
+    use HasInlineEditing;
     use HasLayout;
     use HasPolling;
     use HasReordering;
@@ -57,7 +59,7 @@ class TableBuilder implements Arrayable, JsonSerializable
     use HasSelectionPresets;
     use HasTotals;
 
-    public const SCHEMA_VERSION = '1.17';
+    public const SCHEMA_VERSION = '1.18';
 
     const DEFAULT_NAME = 'default';
 
@@ -362,6 +364,8 @@ class TableBuilder implements Arrayable, JsonSerializable
             $itemArray['__key'] = $rowKey;
         }
 
+        $itemArray = $this->applyEditableCells($itemArray, $item, $hasRowKey);
+
         return $this->applySelectionPresets($this->applyRowClass($itemArray, $item), $item);
     }
 
@@ -441,6 +445,7 @@ class TableBuilder implements Arrayable, JsonSerializable
             'emptyState' => $this->emptyState,
             'rowKey' => $this->rowKeyName(),
             'reorder' => $this->reorderPayload(),
+            'inlineEdit' => $this->inlineEditPayload(),
             'queryKeys' => $this->queryKeys(),
             'totals' => $totals,
             'export' => $this->exportPayload(),

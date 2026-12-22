@@ -7,7 +7,9 @@ namespace TranquilTools\TableBuilder\Concerns;
 use Closure;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
+use InvalidArgumentException;
 use TranquilTools\TableBuilder\Components\Column;
+use TranquilTools\TableBuilder\Components\Editable;
 
 trait HasColumns
 {
@@ -48,9 +50,14 @@ trait HasColumns
         ?string $hideBelow = null,
         ?callable $normalizeSearch = null,
         ?callable $url = null,
+        ?Editable $editable = null,
     ): self {
         $key = $key !== null ? $key : Str::kebab($label);
         $label = $label !== null ? $label : Str::headline(str_replace('.', ' ', $key));
+
+        if (! is_null($editable) && Str::contains($key, '.') && ! $editable->hasSaveCallback()) {
+            throw new InvalidArgumentException("The editable column [{$key}] is on a relationship, so it needs saveUsing() to store its value.");
+        }
 
         $highlight = is_bool($highlight)
             ? $highlight
@@ -80,6 +87,7 @@ trait HasColumns
             headerClasses: $headerClasses,
             hideBelow: $hideBelow,
             url: is_null($url) ? null : Closure::fromCallable($url),
+            editable: $editable,
         ))->values();
 
         if (! $searchable) {

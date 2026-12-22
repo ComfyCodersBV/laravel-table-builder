@@ -77,6 +77,13 @@ return [
         'error' => 'Er is iets misgegaan bij het opslaan van de nieuwe volgorde.',
     ],
 
+    'inline_edit' => [
+        'edit' => ':column bewerken',
+        'error' => 'Er is iets misgegaan bij het opslaan van deze waarde.',
+        'forbidden' => 'Je mag deze waarde niet wijzigen.',
+        'not_found' => 'Deze rij bestaat niet meer of valt buiten bereik.',
+    ],
+
     'pagination' => [
         'next' => 'Volgende',
         'page_of' => 'Pagina :current van :last',

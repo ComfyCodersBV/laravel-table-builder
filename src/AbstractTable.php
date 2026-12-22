@@ -43,6 +43,11 @@ abstract class AbstractTable
         return $this->authorize($request);
     }
 
+    public function authorizeEdit(Request $request, string $column): bool
+    {
+        return false;
+    }
+
     /**
      * @return array<string, int|string|float|bool|null>
      */
@@ -114,6 +119,14 @@ abstract class AbstractTable
     public function performReorder(int|string $id, int|string $toId): void
     {
         $this->make()->moveRow($id, $toId);
+    }
+
+    /**
+     * @return array{value: mixed, display: mixed, editable: bool}
+     */
+    public function performCellUpdate(string $column, int|string $id, mixed $value): array
+    {
+        return $this->make()->updateCell($id, $column, $value);
     }
 
     public function withBulkActionChoice(?string $choice): static

@@ -1,8 +1,8 @@
 # A TableBuilder core package for Laravel
 
-Define Laravel tables in PHP: columns, filters, search, sorting, pagination, totals, bulk and row actions, CSV export
-and reordering. This package knows nothing about any frontend — it produces a JSON payload that a renderer consumes,
-and serves the signed bulk-action, reorder and export endpoints.
+Define Laravel tables in PHP: columns, filters, search, sorting, pagination, totals, bulk and row actions, CSV export,
+reordering and inline cell editing. This package knows nothing about any frontend — it produces a JSON payload that a
+renderer consumes, and serves the signed bulk-action, reorder, cell update and export endpoints.
 
 ## You probably want the Vue package instead
 
@@ -23,7 +23,7 @@ on purpose: one documentation site, one version stream, no duplication.
 |                            |                                                                                          |
 |----------------------------|------------------------------------------------------------------------------------------|
 | `src/`                     | `AbstractTable`, `TableBuilder`, `QueryBuilder`, components, export, the `make:table` command |
-| `src/Http/`, `routes/`     | the signed `table.bulk-action`, `table.reorder` and `table.export` endpoints              |
+| `src/Http/`, `routes/`     | the signed `table.bulk-action`, `table.reorder`, `table.update-cell` and `table.export` endpoints |
 | `config/table-builder.php` | per page defaults, route middleware, signature lifetime, display timezone, export options |
 | `resources/lang/`          | texts the payload carries, such as the search label and date presets                      |
 
@@ -127,6 +127,35 @@ $table->toggleFilter('scope', [
 The payload sends it like a select filter, without the "no filter" option, plus `toggle: true` after `pinned` and
 `defaultValue`, the default option key as a string, after `toggle`. Other filters send no `toggle` or `defaultValue` key.
 
+## Editing a cell in place
+
+A column takes `editable`, an editor the renderer shows in the cell. The signed `table.update-cell` endpoint validates
+and stores the value, so the table needs an `AbstractTable` class and a query. Editing is gated twice, the same way in
+the payload and in the endpoint: `authorizeEdit(Request $request, string $column)` on the table class, which refuses
+by default, and `can()` on the editor per row.
+
+```php
+use TranquilTools\TableBuilder\Components\Editable;
+
+$table
+    ->column('title', editable: Editable::text()->rules(['required', 'max:255']))
+    ->column('status', editable: Editable::select(TaskStatus::options()))
+    ->column('hours', editable: Editable::number(decimals: 2, min: 0, max: 999.99))
+    ->column('estimate', editable: Editable::number(min: 0, step: 1))
+    ->column('billable', editable: Editable::checkbox())
+    ->column('is_locked', editable: Editable::toggle()->can(fn (Task $task) => $task->user_id === auth()->id()))
+    ->column('owner.name', editable: Editable::text()->saveUsing(fn (Task $task, ?string $name) => $task->owner->update(['name' => $name])));
+```
+
+Every editor type brings its own rules: a select value must be an option, a number must be numeric with at most
+`decimals` decimals and within `min` and `max`, a checkbox or toggle must be a boolean. `rules()` adds to those. A row
+outside the unfiltered query of the table answers 404, so a user cannot edit a row the table would never show.
+
+Without `saveUsing()` the endpoint fills the column on the model and saves it, which runs casts and model events, also
+for a column that is not in `$fillable`: declaring the column editable is the permission. A row carries the raw value of
+each cell it may edit in `__editable`, also when the column renders it with `as`, so do not make a column editable whose
+raw value the user may not see.
+
 ## The schema contract
 
 `TableBuilder::SCHEMA_VERSION` is emitted as `schemaVersion` in every payload. A renderer compares it against the
@@ -135,6 +164,9 @@ that can be ignored safely.
 
 ## Payload additions per version
 
+- 1.21 (schema 1.18): columns take `editable`, sent as `editable` on every column (`null` without one). Rows carry
+  `__editable`, the raw values of the cells they may edit, and the payload carries `inlineEdit` with the signed `url`
+  of `table.update-cell`, or `null`.
 - 1.20.1 (schema 1.17): a toggle filter also sends `defaultValue` after `toggle`.
 - 1.20 (schema 1.17): `toggleFilter()`, sent as a select filter with `toggle: true`, without the "no filter" option.
 - 1.19 (schema 1.16): every filter builder takes `pinned`, sent as `pinned: true` on a pinned filter only.

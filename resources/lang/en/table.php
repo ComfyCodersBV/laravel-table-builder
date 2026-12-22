@@ -77,6 +77,13 @@ return [
         'error' => 'Something went wrong while saving the new order.',
     ],
 
+    'inline_edit' => [
+        'edit' => 'Edit :column',
+        'error' => 'Something went wrong while saving this value.',
+        'forbidden' => 'You may not change this value.',
+        'not_found' => 'This row no longer exists or is out of reach.',
+    ],
+
     'pagination' => [
         'next' => 'Next',
         'page_of' => 'Page :current of :last',
