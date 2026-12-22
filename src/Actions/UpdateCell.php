@@ -78,9 +78,8 @@ class UpdateCell
         }
 
         if ($row instanceof Model) {
-            $row->forceFill([
-                $column->key => $value,
-            ])->save();
+            $row->setAttribute($column->key, $value);
+            $row->save();
 
             return;
         }
