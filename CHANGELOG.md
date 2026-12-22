@@ -2,6 +2,9 @@
 
 All notable changes to `laravel-table-builder` will be documented in this file.
 
+## 1.24.1 - 2026-12-22
+* New translation `spreadsheet.open_row` (`Open row :number`, nl `Rij :number openen`), the label of the row number link in the spreadsheet of `tranquil-tools/laravel-vue-table-builder` 1.40.
+
 ## 1.24.0 - 2026-12-22
 * The payload carries `hidesPaginationOnSinglePage` after `perPageOptions`, set with `TableBuilder::hidePaginationWhenResourceContainsOnePage()`. The setting never reached the renderer before, so it had no effect. It is `false` by default: from `tranquil-tools/laravel-vue-table-builder` 1.39 the pagination, with the total number of results, stays visible on a single page.
 * `SCHEMA_VERSION` is now `1.21`.

@@ -94,6 +94,7 @@ return [
         'skipped' => 'Skipped because they cannot be changed: :count.',
         'too_many' => 'You can change at most :limit cells at once.',
         'failed' => 'No cells were saved. Check the marked cells.',
+        'open_row' => 'Open row :number',
     ],
 
     'search_syntax' => [
